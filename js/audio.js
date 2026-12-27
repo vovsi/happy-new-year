@@ -139,38 +139,6 @@
   }
 
   /* ---------------- instruments ---------------- */
-  function brass(t, m, d, v, dest) {
-    const f = mtof(m);
-    const end = t + Math.max(0.06, d * 0.9);
-    const g = gainNode(dest);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(v, t + 0.035);
-    g.gain.setTargetAtTime(v * 0.72, t + 0.035, 0.12);
-    g.gain.setTargetAtTime(0.0001, end, 0.07);
-    const lp = filter('lowpass', f * 1.2, 1.6, g);
-    lp.frequency.setValueAtTime(f * 1.2, t);
-    lp.frequency.linearRampToValueAtTime(Math.min(f * 7, 9000), t + 0.05);
-    lp.frequency.setTargetAtTime(Math.min(f * 3.6, 6000), t + 0.06, 0.18);
-    const stop = end + 0.5;
-    const o1 = osc('sawtooth', f, t, stop, lp, -7);
-    const o2 = osc('sawtooth', f, t, stop, lp, 7);
-    const sub = gainNode(lp);
-    sub.gain.value = 0.35;
-    osc('triangle', f / 2, t, stop, sub);
-    if (d > 0.45) {
-      const lfo = ctx.createOscillator();
-      lfo.frequency.value = 5.4;
-      const lg = ctx.createGain();
-      lg.gain.setValueAtTime(0, t);
-      lg.gain.linearRampToValueAtTime(9, t + Math.min(0.5, d));
-      lfo.connect(lg);
-      lg.connect(o1.detune);
-      lg.connect(o2.detune);
-      lfo.start(t);
-      lfo.stop(stop);
-    }
-  }
-
   function pad(t, notes, d, v, dest) {
     const end = t + d;
     const g = gainNode(dest);
@@ -321,12 +289,6 @@
   }
 
   const SONGS = {
-    // Original festive fanfare
-    fanfare: {
-      bpm: 104, bpb: 4, tr: 0, timp: 'roll', glock: true, rep: 1,
-      mel: 'G3:1/3 G3:1/3 G3:1/3 C4:1 E4:1 G4:1 | E4:1/3 E4:1/3 E4:1/3 G4:1 C5:2 | A4:1.5 G4:0.5 F4:1 A4:1 | G4:3 R:1 | G4:1/3 G4:1/3 G4:1/3 C5:1 B4:1 A4:1 | F4:1.5 A4:0.5 G4:1 F4:1 | E4:1 G4:1 D4:1 B3:1 | C4:4',
-      ch: 'C:4 | C:4 | F:4 | G:4 | Am:4 | F:2 G7:2 | C:2 G:2 | C:4',
-    },
     // Beethoven, "Ode to Joy"
     ode: {
       bpm: 96, bpb: 4, tr: 7, timp: 'bar', glock: true, rep: 2, bells: true,
@@ -385,15 +347,37 @@
     // One pass of the playlist fills the 5..1 min window
     festive: { order: ['yolochka', 'jingle', 'wish', 'deck'], gain: 0.95, gap: 1.2, arr: { lead: 'chime', sleigh: true, glock: false, timp: null, bells: false } },
     grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'chime', sparkle: true, timp: null, bells: false } },
-    party: { order: ['fanfare', 'ode', 'jingle', 'deck', 'wish'], loop: ['jingle', 'deck', 'wish', 'ode'], gain: 1, gap: 1.2, peal: true, arr: {} },
+    // After zero: fast, high and ringing, with a second voice and nothing in the low register
+    party: {
+      order: ['jingle', 'yolochka', 'deck', 'wish', 'ode', 'joy'], gain: 1.1, gap: 0.4, peal: true,
+      arr: { lead: 'chime', tempo: 1.25, bright: true, sparkle: true, sleigh: true, glock: false, timp: null, bells: false },
+    },
   };
 
+  // Name of the chord sounding `dt` seconds into a repetition
+  function chordAt(chs, dt, spb) {
+    let x = dt / spb + 0.001;
+    for (const [c, b] of chs) {
+      if (x < b) return c;
+      x -= b;
+    }
+    return '-';
+  }
+  // Second voice: the nearest chord tone at least a minor third below the melody
+  function harmony(m, name, tr) {
+    if (name === '-') return null;
+    const pcs = chord(name, tr).notes.map(n => n % 12);
+    for (let h = m - 3; h >= m - 9; h--) if (pcs.includes(h % 12)) return h;
+    return null;
+  }
+
   function compile(base, t0, arr) {
-    const song = Object.assign({ lead: 'brass', tempo: 1, sleighVol: 0.07 }, base, arr);
+    const song = Object.assign({ lead: 'chime', tempo: 1, sleighVol: 0.07 }, base, arr);
     song.bpm *= song.tempo;
     const box = song.lead === 'box';
     const chime = song.lead === 'chime'; // bells, flute and harp only: no brass, no low bass
     const spb = 60 / song.bpm;
+    const lift = song.bright ? 12 : 0; // raises the harp out of the low register
     const ev = [];
     let t = t0;
     let beat = 0; // global beat counter for bar positions
@@ -404,13 +388,19 @@
       for (const [n, b] of mel) {
         if (n !== 'R') {
           const m = midi(n) + song.tr;
-          const v = r ? 0.22 : 0.2;
           if (box) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.2 });
-          else if (chime) {
+          else {
             ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.24 });
             ev.push({ t: tm, k: 'flute', m: m + 12, d: b * spb, v: 0.09 });
-            ev.push({ t: tm, k: 'pluck', m, v: 0.12 });
-          } else ev.push({ t: tm, k: 'mel', m, d: b * spb, v });
+            ev.push({ t: tm, k: 'pluck', m: m + lift, v: 0.12 });
+            if (song.bright) {
+              const h = harmony(m + 12, chordAt(chs, tm - start, spb), song.tr);
+              if (h) {
+                ev.push({ t: tm, k: 'glock', m: h, v: 0.1 });
+                ev.push({ t: tm, k: 'flute', m: h, d: b * spb, v: 0.05 });
+              }
+            }
+          }
           if (song.sparkle) ev.push({ t: tm, k: 'glock', m: m + 24, v: 0.07 });
           if (song.glock && (r === 1 || song.rep === 1)) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
         }
@@ -433,8 +423,8 @@
             } else if (chime) {
               // Rising harp arpeggio in eighths
               const n = C.notes.length;
-              ev.push({ t: tq, k: 'pluck', m: bb === 0 ? C.bass + 12 : C.notes[(bb * 2) % n] + 12, v: bb === 0 ? 0.16 : 0.08 });
-              ev.push({ t: tq + spb / 2, k: 'pluck', m: C.notes[(bb * 2 + 1) % n] + 12, v: 0.06 });
+              ev.push({ t: tq, k: 'pluck', m: (bb === 0 ? C.bass : C.notes[(bb * 2) % n]) + 12 + lift, v: bb === 0 ? 0.16 : 0.08 });
+              ev.push({ t: tq + spb / 2, k: 'pluck', m: C.notes[(bb * 2 + 1) % n] + 12 + lift, v: 0.06 });
             } else if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * (song.bpb === 3 ? 2 : 1.6), v: 0.32 });
             else if (bb === 2 && song.bpb === 4) ev.push({ t: tq, k: 'bass', m: C.fifth, d: spb * 1.6, v: 0.26 });
             if (song.timp === 'bar' && bb === 0) ev.push({ t: tq, k: 'timp', m: C.bass + 12, v: 0.42 });
@@ -447,13 +437,6 @@
       if (song.sleigh) for (let x = start + pickup * spb; x < end - 0.01; x += spb / 2) ev.push({ t: x, k: 'sleigh', v: song.sleighVol });
       if (song.bells && r === 0) ev.push({ t: start, k: 'bell', f: mtof(55 + song.tr - 12), v: 0.8 });
       if (r === 1 && song.rep > 1 && !chime) ev.push({ t: start, k: 'crash', v: 0.22 });
-      if (song.timp === 'roll') {
-        const lastBar = end - song.bpb * spb;
-        ev.push({ t: start, k: 'timp', m: 36 + song.tr, v: 0.55 });
-        for (let x = lastBar - 2 * spb; x < lastBar - 0.01; x += spb / 4) ev.push({ t: x, k: 'timp', m: 43 + song.tr, v: 0.22 + 0.3 * ((x - lastBar + 2 * spb) / (2 * spb)) });
-        ev.push({ t: lastBar, k: 'timp', m: 36 + song.tr, v: 0.7 });
-        ev.push({ t: lastBar, k: 'crash', v: 0.3 });
-      }
       t = end;
       beat += pos;
     }
@@ -466,7 +449,6 @@
   function play(e) {
     const out = music.out;
     switch (e.k) {
-      case 'mel': brass(e.t, e.m, e.d, e.v, out); break;
       case 'glock': glock(e.t, e.m, e.v, out); break;
       case 'pluck': pluck(e.t, e.m, e.v, out); break;
       case 'flute': flute(e.t, e.m, e.d, e.v, out); break;
@@ -480,14 +462,13 @@
     }
   }
 
-  // Change-ringing style peal between songs
+  // Quick bell run down and up the scale between songs
   function peal(t0) {
-    const scale = [84, 83, 81, 79, 77, 76, 74, 72];
-    const rounds = [scale, scale.slice().sort(() => Math.random() - 0.5)];
-    let t = t0;
+    const scale = [96, 95, 93, 91, 89, 88, 86, 84];
     const ev = [];
-    for (const r of rounds) for (const m of r) { ev.push({ t, k: 'peal', f: mtof(m - 12), v: 0.3 }); t += 0.24; }
-    return { ev, end: t + 0.8 };
+    let t = t0;
+    for (const m of scale.concat(scale.slice().reverse())) { ev.push({ t, k: 'peal', f: mtof(m - 12), v: 0.22 }); t += 0.12; }
+    return { ev, end: t + 0.3 };
   }
 
   function schedule() {
@@ -560,18 +541,17 @@
   };
 
   /* ---------------- event sounds ---------------- */
-  // Deep clock-tower strikes at midnight
+  // Clear clock strikes at midnight, kept soft and high to sit with the music
   A.chimes = function (count, interval) {
     if (!A.ready()) return;
     const t0 = ctx.currentTime + 0.05;
-    for (let i = 0; i < count; i++) bell(t0 + i * interval, mtof(48), 1.0, bellBus, 1.7);
+    for (let i = 0; i < count; i++) bell(t0 + i * interval, mtof(72), 0.45, bellBus, 1);
   };
 
   A.zero = function () {
     if (!A.ready()) return;
     const t = ctx.currentTime + 0.02;
-    bell(t, mtof(36), 1.2, bellBus, 2);
-    timp(t, 36, 0.8, sfxBus);
+    bell(t, mtof(72), 0.9, bellBus, 1.4);
     crash(t, 0.35, sfxBus);
   };
 
