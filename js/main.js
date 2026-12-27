@@ -183,12 +183,12 @@
     }
   }
 
-  // Music before midnight: the closer, the more solemn; the last seconds belong to the clock
-  const TICK_MS = 10000, GRAND_MS = 60000, SOLEMN_MS = 5 * 60000;
+  // Music before midnight: the closer, the grander; the last seconds belong to the clock
+  const TICK_MS = 10000, GRAND_MS = 60000, FESTIVE_MS = 5 * 60000;
   function preludePhase(ms) {
     if (ms <= TICK_MS) return null;
     if (ms <= GRAND_MS) return 'grand';
-    return ms <= SOLEMN_MS ? 'solemn' : 'calm';
+    return ms <= FESTIVE_MS ? 'festive' : 'calm';
   }
 
   function check() {

@@ -7,7 +7,8 @@ bells ring and festive music plays (all sound is synthesized with WebAudio, no f
 Music during the countdown:
 
 - more than 5 minutes left: light music-box Christmas tunes;
-- 5 minutes: solemn strings ("Adeste Fideles", "Ode to Joy");
+- 5 minutes: festive strings with sleigh bells ("В лесу родилась ёлочка", "Jingle Bells",
+  "We Wish You a Merry Christmas", "Deck the Halls");
 - 1 minute: full orchestra with bells ("Joy to the World");
 - 10 seconds: only the ticking clock.
 

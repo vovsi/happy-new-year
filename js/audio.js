@@ -344,11 +344,11 @@
       mel: 'G4:1.5 A4:0.5 G4:1 | E4:3 | G4:1.5 A4:0.5 G4:1 | E4:3 | D5:2 D5:1 | B4:3 | C5:2 C5:1 | G4:3 | A4:2 A4:1 | C5:1.5 B4:0.5 A4:1 | G4:1.5 A4:0.5 G4:1 | E4:3 | A4:2 A4:1 | C5:1.5 B4:0.5 A4:1 | G4:1.5 A4:0.5 G4:1 | E4:3 | D5:2 D5:1 | F5:1.5 D5:0.5 B4:1 | C5:3 | E5:3 | C5:1 G4:1 E4:1 | G4:1.5 F4:0.5 D4:1 | C4:3 | R:3',
       ch: 'C:3 | C:3 | C:3 | C:3 | G7:3 | G7:3 | C:3 | C:3 | F:3 | F:3 | C:3 | C:3 | F:3 | F:3 | C:3 | C:3 | G7:3 | G7:3 | C:3 | C:3 | C:3 | G7:3 | C:3 | C:3',
     },
-    // "Adeste Fideles" (traditional), 4/4 with a pickup beat
-    adeste: {
-      bpm: 96, bpb: 4, tr: 5, rep: 2, timp: 'bar', glock: true,
-      mel: 'C4:1 | C4:2 G3:1 C4:1 | D4:2 G3:2 | E4:1 D4:1 E4:1 F4:1 | E4:2 D4:1 C4:1 | C4:2 B3:1 A3:1 | B3:1 C4:1 D4:1 E4:1 | B3:2 A3:1.5 G3:0.5 | G3:4 | G4:2 F4:1 E4:1 | F4:2 E4:2 | D4:1 E4:1 C4:1 D4:1 | B3:1.5 A3:0.5 G3:1 C4:1 | C4:1 B3:1 C4:1 D4:1 | C4:2 G3:1 E4:1 | E4:1 D4:1 E4:1 F4:1 | E4:2 D4:1 E4:1 | F4:1 E4:1 D4:1 C4:1 | B3:2 C4:1 F4:1 | E4:2 D4:1.5 C4:0.5 | C4:3',
-      ch: '-:1 | C:4 | G:4 | C:1 G:1 C:1 F:1 | C:2 G:1 C:1 | Am:2 G:1 D:1 | G:3 C:1 | G:2 D7:2 | G:4 | C:4 | G7:2 C:2 | G:1 C:1 Am:1 G:1 | G:3 C:1 | C:1 G:1 C:1 G:1 | C:4 | C:1 G:1 C:1 G7:1 | C:2 G:1 C:1 | G7:1 C:1 G:1 Am:1 | G:2 C:1 F:1 | C:2 G7:2 | C:3',
+    // "V lesu rodilas yolochka" (L. Beckman, 1905), 4/4 with a pickup beat
+    yolochka: {
+      bpm: 116, bpb: 4, tr: 5, sleigh: true, glock: true, rep: 3,
+      mel: 'G3:1 | E4:1 E4:1 D4:1 E4:1 | C4:1 G3:1 G3:1 G3:1 | E4:1 E4:1 F4:1 D4:1 | G4:3 G3:1 | A3:1 A3:1 F4:1 F4:1 | E4:1 D4:1 C4:1 G3:1 | E4:1 E4:1 D4:1 E4:1 | C4:3',
+      ch: '-:1 | C:4 | C:4 | C:2 G7:2 | G:4 | F:4 | C:1 G7:1 C:2 | C:2 G7:2 | C:3',
     },
     // "Joy to the World" (traditional); two passes fill the 60..10 s window before midnight
     joy: {
@@ -365,7 +365,8 @@
       order: ['silent', 'jingle', 'wish', 'deck'], gain: 0.8, gap: 3,
       arr: { lead: 'box', tempo: 0.78, rep: 1, timp: null, bells: false, glock: false, sleighVol: 0.02 },
     },
-    solemn: { order: ['adeste', 'ode'], gain: 0.85, gap: 1.2, arr: { lead: 'strings', bells: false } },
+    // One pass of the playlist fills the 5..1 min window
+    festive: { order: ['yolochka', 'jingle', 'wish', 'deck'], gain: 0.95, gap: 1.2, arr: { lead: 'strings', sleigh: true, glock: 'all' } },
     grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'full' } },
     party: { order: ['fanfare', 'ode', 'jingle', 'deck', 'wish'], loop: ['jingle', 'deck', 'wish', 'ode'], gain: 1, gap: 1.2, peal: true, arr: {} },
   };
@@ -390,7 +391,7 @@
           else if (song.lead === 'strings') ev.push({ t: tm, k: 'strings', m, d: b * spb, v: 0.13 });
           else ev.push({ t: tm, k: 'mel', m, d: b * spb, v });
           if (song.lead === 'full') ev.push({ t: tm, k: 'strings', m: m + 12, d: b * spb, v: 0.06 });
-          if (song.glock && (r === 1 || song.rep === 1)) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
+          if (song.glock && (r === 1 || song.rep === 1 || song.glock === 'all')) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
         }
         tm += b * spb;
       }
@@ -509,7 +510,7 @@
 
   A.startMusic = () => startPhase('party');
 
-  // Countdown music: 'calm' | 'solemn' | 'grand', or null for silence. Safe to call every frame.
+  // Countdown music: 'calm' | 'festive' | 'grand', or null for silence. Safe to call every frame.
   A.prelude = function (name) {
     if (name) startPhase(name);
     else A.stopMusic(0.8);
