@@ -3,6 +3,7 @@
 Countdown to the New Year: ice-illuminated timer, starry sky, snowfall and a decorated tree.
 At zero the camera pans up to the sky, the year and "С Новым Годом!" appear, fireworks launch,
 bells ring and festive music plays (all sound is synthesized with WebAudio, no files).
+When the celebration is over, the timer shows the current time instead of zeros.
 
 Music during the countdown:
 

@@ -158,9 +158,16 @@
     if (mode === 'celebrate') ms = 0;
     const total = Math.ceil(ms / 1000);
     const d = Math.floor(total / 86400);
-    const h = Math.floor((total % 86400) / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = total % 60;
+    let h = Math.floor((total % 86400) / 3600);
+    let m = Math.floor((total % 3600) / 60);
+    let s = total % 60;
+    if (mode !== 'celebrate' && now >= target) {
+      // The countdown is over: show the current time instead of zeros
+      const t = new Date(now);
+      h = t.getHours();
+      m = t.getMinutes();
+      s = t.getSeconds();
+    }
     const parts = [];
     if (d > 0) parts.push({ v: d, n: Math.max(2, String(d).length), label: NY.plural(d, ['день', 'дня', 'дней']) });
     parts.push({ v: h, n: 2, label: NY.plural(h, ['час', 'часа', 'часов']) });
