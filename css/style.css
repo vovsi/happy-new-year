@@ -43,35 +43,19 @@ canvas {
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 42%;
+  height: 50%;
 }
-#landscape svg { width: 100%; height: 100%; display: block; }
+#landscape canvas, .tree-layer { position: absolute; inset: auto; }
+#landscape canvas { left: 0; top: 0; width: 100%; height: 100%; }
 
 #tree {
   position: absolute;
   left: 50%;
-  bottom: 2.5%;
+  bottom: 4.5%;
   height: min(53%, 120vw);
   aspect-ratio: 2 / 3;
   transform: translateX(-50%);
 }
-#tree svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; display: block; will-change: transform; }
-
-.lt { animation: twinkle var(--dur, 1.8s) ease-in-out var(--d, 0s) infinite; }
-@keyframes twinkle {
-  0%, 100% { opacity: 1; }
-  50% { opacity: .18; }
-}
-.star-glow { animation: starGlow 2.6s ease-in-out infinite; transform-origin: 200px 34px; }
-@keyframes starGlow {
-  0%, 100% { opacity: .75; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
-}
-.star-rays { animation: spin 24s linear infinite; transform-origin: 200px 34px; }
-@keyframes spin { to { transform: rotate(360deg); } }
-.spk { animation: twinkle var(--dur, 2.4s) ease-in-out var(--d, 0s) infinite; }
-.win { animation: winGlow 4s ease-in-out var(--d, 0s) infinite; }
-@keyframes winGlow { 0%, 100% { opacity: 1; } 50% { opacity: .75; } }
 
 /* ---------- Countdown ---------- */
 #countdown {
@@ -88,7 +72,7 @@ canvas {
   text-transform: uppercase;
   font-weight: 300;
   color: #d7f1ff;
-  text-shadow: 0 0 10px rgba(120, 200, 255, .9), 0 0 28px rgba(80, 160, 255, .55);
+  text-shadow: 0 1px 6px rgba(0, 8, 24, .9), 0 0 24px rgba(110, 160, 215, .35);
   margin-bottom: .3em;
 }
 
@@ -106,8 +90,8 @@ canvas {
   animation: iceGlow 5s ease-in-out infinite;
 }
 @keyframes iceGlow {
-  0%, 100% { opacity: .55; }
-  50% { opacity: 1; }
+  0%, 100% { opacity: .3; }
+  50% { opacity: .5; }
 }
 .ice-stack .shine { mix-blend-mode: screen; }
 

@@ -43,12 +43,20 @@
   const sky = new NY.Sky($('#sky'));
   const snow = new NY.Snow($('#snow'));
   const fw = new NY.Fireworks($('#fireworks'), sky, audio);
-  NY.buildLandscape($('#landscape'));
-  NY.buildTree($('#tree'));
   const timer = new NY.Timer($('#timer'));
   const world = $('#world');
   const greeting = $('#greeting');
   let H = window.innerHeight;
+
+  // The scene is painted for the current size, so repaint it once resizing settles
+  let sceneSize = '', sceneTimer = null, scene = [];
+  function paintScene() {
+    const size = window.innerWidth + 'x' + window.innerHeight;
+    if (size === sceneSize) return;
+    sceneSize = size;
+    scene.forEach(p => p.dispose());
+    scene = [NY.buildLandscape($('#landscape')), NY.buildTree($('#tree'))];
+  }
 
   function onResize() {
     H = window.innerHeight;
@@ -56,6 +64,9 @@
     sky.resize();
     snow.resize();
     fw.resize();
+    clearTimeout(sceneTimer);
+    if (sceneSize) sceneTimer = setTimeout(paintScene, 250);
+    else paintScene();
   }
   window.addEventListener('resize', onResize);
   onResize();
@@ -212,6 +223,7 @@
       snow.shift(dCam * H);
     }
     sky.draw(cam, clock, dt);
+    if (cam < 0.995) scene.forEach(p => p.draw(clock)); // off screen while the camera is up in the sky
     fw.update(dt);
     fw.draw(dt);
     snow.update(dt);

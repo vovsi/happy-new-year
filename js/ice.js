@@ -1,7 +1,7 @@
 (function () {
   'use strict';
   const NY = (window.NY = window.NY || {});
-  const FONT = "'Arial Rounded MT Bold','Nunito','Varela Round','Segoe UI','Helvetica Neue',Arial,sans-serif";
+  const FONT = "'Helvetica Neue','Segoe UI',Roboto,Arial,sans-serif";
   let uid = 0;
 
   /**
@@ -14,50 +14,74 @@
   NY.iceLayers = function (W, H, shapes, opts) {
     const p = 'ice' + ++uid;
     const fs = opts.fs;
-    const font = `font-family="${FONT}" font-weight="900" font-size="${fs}" text-anchor="middle"`;
+    const font = `font-family="${FONT}" font-weight="700" font-size="${fs}" text-anchor="middle"`;
     const vb = `viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-hidden="true"`;
+    const px = k => (fs * k).toFixed(1);
     const gy0 = opts.top, gy1 = opts.base;
 
-    const glow = `<svg class="glow" ${vb}>${shapes(`${font} fill="#5fc4ff"`)}</svg>`;
+    const glow = `<svg class="glow" ${vb}>${shapes(`${font} fill="#4a90c0"`)}</svg>`;
 
     const ice = `<svg class="ice" ${vb}>
       <defs>
         <linearGradient id="${p}-fill" gradientUnits="userSpaceOnUse" x1="0" y1="${gy0}" x2="0" y2="${gy1}">
-          <stop offset="0" stop-color="#ffffff"/>
-          <stop offset=".2" stop-color="#e8f9ff"/>
-          <stop offset=".46" stop-color="#93d6ff"/>
-          <stop offset=".58" stop-color="#d6f3ff"/>
-          <stop offset=".82" stop-color="#58b2ec"/>
-          <stop offset="1" stop-color="#dff6ff"/>
+          <stop offset="0" stop-color="#a9cde2"/>
+          <stop offset=".3" stop-color="#5f94b8"/>
+          <stop offset=".55" stop-color="#2f5f88"/>
+          <stop offset=".8" stop-color="#4c86ae"/>
+          <stop offset="1" stop-color="#9cc6dd"/>
         </linearGradient>
         <filter id="${p}-fx" x="-6%" y="-20%" width="112%" height="140%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="4" result="warp"/>
-          <feDisplacementMap in="SourceGraphic" in2="warp" scale="${(fs * 0.025).toFixed(1)}" xChannelSelector="R" yChannelSelector="G" result="shape"/>
-          <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed="9" result="grain"/>
-          <feColorMatrix in="grain" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.2 0 0 0 -1.85" result="grainW"/>
-          <feComposite in="grainW" in2="shape" operator="in" result="grainIn"/>
-          <feTurbulence type="turbulence" baseFrequency="0.012 0.05" numOctaves="3" seed="2" result="cr"/>
-          <feColorMatrix in="cr" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 -9 0 1.1" result="crW"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="4" seed="4" result="warp"/>
+          <feDisplacementMap in="SourceGraphic" in2="warp" scale="${px(0.03)}" xChannelSelector="R" yChannelSelector="G" result="shape"/>
+
+          <!-- cloudy depth and trapped air inside the ice -->
+          <feTurbulence type="fractalNoise" baseFrequency="0.016 0.028" numOctaves="5" seed="21" result="fog"/>
+          <feColorMatrix in="fog" type="matrix" values="0 0 0 0 .84  0 0 0 0 .93  0 0 0 0 1  2.6 0 0 0 -1.05" result="fogW"/>
+          <feComposite in="fogW" in2="shape" operator="in" result="cloud"/>
+          <feTurbulence type="turbulence" baseFrequency="0.011 0.034" numOctaves="3" seed="2" result="cr"/>
+          <feColorMatrix in="cr" type="matrix" values="0 0 0 0 .95  0 0 0 0 .99  0 0 0 0 1  0 0 -13 0 1.05" result="crW"/>
           <feComposite in="crW" in2="shape" operator="in" result="cracks"/>
-          <feMorphology in="shape" operator="erode" radius="${(fs * 0.02).toFixed(1)}" result="er"/>
-          <feGaussianBlur in="er" stdDeviation="${(fs * 0.025).toFixed(1)}" result="erb"/>
-          <feComposite in="shape" in2="erb" operator="out" result="rim"/>
-          <feColorMatrix in="rim" type="matrix" values="0 0 0 0 .86  0 0 0 0 .97  0 0 0 0 1  0 0 0 .95 0" result="rimC"/>
-          <feGaussianBlur in="shape" stdDeviation="${(fs * 0.018).toFixed(1)}" result="bump"/>
-          <feSpecularLighting in="bump" surfaceScale="${(fs * 0.03).toFixed(1)}" specularConstant="1.15" specularExponent="22" lighting-color="#ffffff" result="spec">
-            <feDistantLight azimuth="235" elevation="48"/>
+
+          <!-- melted, uneven surface: bevel from the blurred alpha plus noise -->
+          <feGaussianBlur in="shape" stdDeviation="${px(0.028)}" result="soft"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="4" seed="13" result="bumps"/>
+          <feColorMatrix in="bumps" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  .8 0 0 0 0" result="bumpA"/>
+          <feComposite in="soft" in2="bumpA" operator="arithmetic" k1=".55" k2=".72" k3="0" k4="0" result="relief"/>
+          <feSpecularLighting in="relief" surfaceScale="${px(0.075)}" specularConstant="1.25" specularExponent="34" lighting-color="#f4faff" result="s1">
+            <feDistantLight azimuth="300" elevation="42"/>
           </feSpecularLighting>
-          <feComposite in="spec" in2="shape" operator="in" result="specIn"/>
+          <feComposite in="s1" in2="shape" operator="in" result="specIn"/>
+          <feSpecularLighting in="relief" surfaceScale="${px(0.06)}" specularConstant=".7" specularExponent="16" lighting-color="#ffb878" result="s2">
+            <feDistantLight azimuth="92" elevation="30"/>
+          </feSpecularLighting>
+          <feComposite in="s2" in2="shape" operator="in" result="warmIn"/>
+
+          <!-- bright refracting edge -->
+          <feMorphology in="shape" operator="erode" radius="${px(0.012)}" result="er"/>
+          <feGaussianBlur in="er" stdDeviation="${px(0.016)}" result="erb"/>
+          <feComposite in="shape" in2="erb" operator="out" result="rim"/>
+          <feColorMatrix in="rim" type="matrix" values="0 0 0 0 .8  0 0 0 0 .92  0 0 0 0 1  0 0 0 .75 0" result="rimC"/>
+
+          <!-- snow settled on the upper edges -->
+          <feOffset in="shape" dy="${px(0.06)}" result="down"/>
+          <feTurbulence type="fractalNoise" baseFrequency="0.06" numOctaves="3" seed="6" result="lump"/>
+          <feDisplacementMap in="down" in2="lump" scale="${px(0.11)}" xChannelSelector="R" yChannelSelector="G" result="downR"/>
+          <feComposite in="shape" in2="downR" operator="out" result="capRaw"/>
+          <feOffset in="capRaw" dy="-${px(0.012)}" result="capUp"/>
+          <feGaussianBlur in="capUp" stdDeviation="${px(0.007)}" result="capB"/>
+          <feColorMatrix in="capB" type="matrix" values="0 0 0 0 .93  0 0 0 0 .965  0 0 0 0 1  0 0 0 2.2 -.55" result="cap"/>
           <feMerge>
             <feMergeNode in="shape"/>
+            <feMergeNode in="cloud"/>
             <feMergeNode in="cracks"/>
+            <feMergeNode in="warmIn"/>
             <feMergeNode in="rimC"/>
-            <feMergeNode in="grainIn"/>
             <feMergeNode in="specIn"/>
+            <feMergeNode in="cap"/>
           </feMerge>
         </filter>
       </defs>
-      <g filter="url(#${p}-fx)">${shapes(`${font} fill="url(#${p}-fill)" fill-opacity=".9" stroke="#f4fcff" stroke-opacity=".85" stroke-width="${(fs * 0.012).toFixed(1)}"`)}</g>
+      <g filter="url(#${p}-fx)">${shapes(`${font} fill="url(#${p}-fill)" fill-opacity=".82" stroke="#d5ebf7" stroke-opacity=".5" stroke-width="${(fs * 0.012).toFixed(1)}"`)}</g>
       ${opts.extra || ''}
     </svg>`;
 
@@ -66,7 +90,7 @@
     gp.forEach(([x, y], i) => {
       const dur = (3 + (i % 4) * 0.9).toFixed(1);
       const begin = ((i * 0.77) % 3.5).toFixed(2);
-      const sz = fs * 0.075;
+      const sz = fs * 0.05;
       glints += `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><path d="M0,-${sz} L${sz * 0.18},-${sz * 0.18} L${sz},0 L${sz * 0.18},${sz * 0.18} L0,${sz} L-${sz * 0.18},${sz * 0.18} L-${sz},0 L-${sz * 0.18},-${sz * 0.18}Z" fill="#fff" opacity="0">
         <animate attributeName="opacity" values="0;1;0;0" keyTimes="0;.06;.16;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
         <animateTransform attributeName="transform" type="scale" values="0.2;1.1;0.2;0.2" keyTimes="0;.06;.16;1" dur="${dur}s" begin="${begin}s" repeatCount="indefinite"/>
@@ -77,7 +101,7 @@
         <clipPath id="${p}-clip">${shapes(font)}</clipPath>
         <linearGradient id="${p}-sh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${(W * 0.16).toFixed(0)}" y2="${(H * 0.35).toFixed(0)}">
           <stop offset="0" stop-color="#fff" stop-opacity="0"/>
-          <stop offset=".5" stop-color="#fff" stop-opacity=".75"/>
+          <stop offset=".5" stop-color="#fff" stop-opacity=".28"/>
           <stop offset="1" stop-color="#fff" stop-opacity="0"/>
           <animateTransform attributeName="gradientTransform" type="translate" values="${-W * 0.3} 0;${W * 1.1} 0;${W * 1.1} 0" keyTimes="0;.5;1" dur="${opts.sweep || 6}s" repeatCount="indefinite"/>
         </linearGradient>
@@ -126,9 +150,9 @@
       };
       let lbl = '';
       labels.forEach(lx => {
-        lbl += `<text class="lbl" x="${lx}" y="${VH - 14}" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="30" font-weight="500" letter-spacing="6" fill="#cdeeff" style="text-transform:uppercase">—</text>`;
+        lbl += `<text class="lbl" x="${lx}" y="${VH - 14}" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="30" font-weight="500" letter-spacing="6" fill="#d8e6f2" style="text-transform:uppercase">—</text>`;
       });
-      const extra = `<g style="filter:drop-shadow(0 0 6px rgba(120,200,255,.9))">${lbl}</g>`;
+      const extra = `<g style="filter:drop-shadow(0 1px 4px rgba(0,8,24,.9))">${lbl}</g>`;
       const glints = [];
       for (let i = 0; i < Math.min(9, cells.length + 2); i++) {
         glints.push([cells[(i * 3) % cells.length] + (i % 2 ? 34 : -30), capTop + 20 + ((i * 47) % 120)]);
