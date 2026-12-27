@@ -412,14 +412,14 @@
       for (const [c, b] of chs) {
         if (c !== '-') {
           const C = chord(c, song.tr);
-          if (!chime) ev.push({ t: tc, k: 'pad', notes: C.notes, d: b * spb, v: box ? 0.06 : 0.11 });
+          if (!chime && !box) ev.push({ t: tc, k: 'pad', notes: C.notes, d: b * spb, v: 0.11 });
           for (let q = 0; q < b; q++) {
             const bb = ((pos + q - pickup) % song.bpb + song.bpb) % song.bpb;
             const tq = tc + q * spb;
             if (box) {
-              // Soft broken chords instead of the marching bass
+              // Soft broken chords over a harp note; sustained pads and bass hum like a horn here
               ev.push({ t: tq, k: 'glock', m: C.notes[bb % C.notes.length] + 12, v: 0.05 });
-              if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * 2, v: 0.14 });
+              if (bb === 0) ev.push({ t: tq, k: 'pluck', m: C.bass + 12, v: 0.12 });
             } else if (chime) {
               // Rising harp arpeggio in eighths
               const n = C.notes.length;
@@ -542,10 +542,22 @@
 
   /* ---------------- event sounds ---------------- */
   // Clear clock strikes at midnight, kept soft and high to sit with the music
+  let chimesOut = null;
   A.chimes = function (count, interval) {
     if (!A.ready()) return;
+    A.stopChimes();
+    chimesOut = ctx.createGain();
+    chimesOut.connect(bellBus);
     const t0 = ctx.currentTime + 0.05;
-    for (let i = 0; i < count; i++) bell(t0 + i * interval, mtof(72), 0.45, bellBus, 1);
+    for (let i = 0; i < count; i++) bell(t0 + i * interval, mtof(72), 0.45, chimesOut, 1);
+  };
+  // Drops the strikes still scheduled when the celebration ends early
+  A.stopChimes = function () {
+    if (!chimesOut) return;
+    const g = chimesOut;
+    chimesOut = null;
+    g.gain.setTargetAtTime(0, ctx.currentTime, 0.3);
+    setTimeout(() => g.disconnect(), 2500);
   };
 
   A.zero = function () {

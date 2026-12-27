@@ -143,6 +143,7 @@
     clearTimeout(finaleTimer);
     fw.stop();
     audio.stopMusic(quick ? 1.5 : 5);
+    audio.stopChimes();
     greeting.classList.remove('show');
     moveCam(0, quick ? 2.5 : 5, quick ? 0.3 : 3);
     $('#btn-stop').hidden = true;
