@@ -39,12 +39,6 @@
   NY.tone = tone;
   NY.css = css;
   NY.smooth = smooth;
-  NY.canvas = function (w, h) {
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(w));
-    c.height = Math.max(1, Math.round(h));
-    return c;
-  };
 
   /* ======================= 3D conifer ======================= */
   // Model space: X right, Y up from the ground, Z towards the viewer; units match a 400x600 box.
@@ -52,7 +46,6 @@
   const TOP = 512, LOW = 66, GROUND = 556, TILT = 0.2;
   const px = p => 200 + p[0];
   const py = p => GROUND - p[1] + p[2] * TILT;
-  const WARM = [1, 0.56, 0.2];
 
   function coneRadius(Y, width) {
     return width * Math.pow(clamp((TOP - Y) / (TOP - LOW), 0, 1), 0.86) + 3;
@@ -74,18 +67,20 @@
       const r = Math.hypot(p[0], p[2]);
       const ao = 0.1 + 0.9 * Math.pow(clamp(r / coneRadius(p[1], o.width), 0, 1), 2.2);
       const moon = Math.max(0, 0.35 + 0.65 * (p[0] / (r + 1))) * ao;
-      let warm = 0;
+      let lr = 0, lg = 0, lb = 0;
       for (const b of bulbs) {
         const dx = p[0] - b[0], dy = p[1] - b[1], dz = p[2] - b[2];
         const d2 = dx * dx + dy * dy + dz * dz;
-        if (d2 < 2500) warm += 1 / (22 + d2);
+        if (d2 > 1600) continue;
+        const k = 1 / (16 + d2), c = NY.LAMPS[b[3]].lin;
+        lr += k * c[0]; lg += k * c[1]; lb += k * c[2];
       }
-      warm = Math.min(warm * 26, 3.4);
+      const gain = (o.gain || 75) / (1 + 7 * Math.max(lr, lg, lb)); // soft limit next to a bulb
       const amb = (0.55 + 0.45 * up) * ao;
       return [
-        amb * 0.62 + moon * 0.75 + warm * WARM[0] * 1.5,
-        amb * 0.85 + moon * 0.95 + warm * WARM[1] * 1.5,
-        amb * 1.35 + moon * 1.35 + warm * WARM[2] * 1.5,
+        amb * 0.5 + moon * 0.6 + lr * gain,
+        amb * 0.6 + moon * 0.72 + lg * gain,
+        amb * 1.7 + moon * 1.9 + lb * gain,
       ];
     };
 
@@ -185,7 +180,7 @@
       ctx.lineWidth = o.needleW;
       for (let k = 0; k < 3; k++) {
         const m = [0.32, 0.85, 1.6][k];
-        ctx.strokeStyle = css(lum[0] * 0.052 * m * hue, lum[1] * 0.088 * m, lum[2] * 0.05 * m);
+        ctx.strokeStyle = css(lum[0] * 0.05 * m * hue, lum[1] * 0.13 * m, lum[2] * 0.045 * m);
         ctx.stroke(paths[k]);
       }
 
@@ -212,6 +207,24 @@
     }
   };
 
+  // Helix of bulbs around a conifer: [x, y, z, colour index]
+  NY.windBulbs = function (R, width, gap, pitch, color) {
+    const bulbs = [];
+    let a = R() * TAU;
+    for (let Y = TOP - 26; Y > LOW + 14;) {
+      const r = coneRadius(Y, width), q = r * (0.86 + 0.16 * R());
+      bulbs.push([Math.cos(a) * q, Y + r * 0.02 + R() * 12 - 6, Math.sin(a) * q, color(bulbs.length)]);
+      const da = gap / (r + 6);
+      a += da * (0.75 + 0.5 * R());
+      Y -= da * pitch;
+    }
+    return bulbs;
+  };
+  // The bulbs facing the viewer, in the coordinates of the 400x600 painting
+  NY.visibleBulbs = (bulbs, width) => bulbs
+    .filter(b => b[2] > -coneRadius(b[1], width) * 0.12)
+    .map(b => ({ x: px(b), y: py(b), z: b[2], c: b[3] }));
+
   /* ======================= Glass ornaments ======================= */
   // Every ball is shaded per pixel against a tiny procedural environment
   const FINISH = [
@@ -220,7 +233,9 @@
     { c: [0.72, 0.74, 0.78], gloss: 1 },
     { c: [0.5, 0.02, 0.035], gloss: 0.18 },
     { c: [0.86, 0.6, 0.3], gloss: 0.22 },
-    { c: [0.03, 0.13, 0.32], gloss: 1 },
+    { c: [0.03, 0.17, 0.55], gloss: 1 },
+    { c: [0.02, 0.34, 0.12], gloss: 1 },
+    { c: [0.5, 0.05, 0.42], gloss: 0.9 },
   ];
   function renderBall(rPx, fin, R) {
     const s = Math.ceil(rPx * 2 + 4);
@@ -229,7 +244,7 @@
     const spots = [];
     for (let i = 0; i < 20; i++) {
       const a = R() * TAU, y = R() * 1.6 - 0.7, h = Math.sqrt(Math.max(0, 1 - y * y));
-      spots.push([Math.cos(a) * h, y, Math.sin(a) * h * 0.9 + 0.1]);
+      spots.push([Math.cos(a) * h, y, Math.sin(a) * h * 0.9 + 0.1, NY.LAMPS[i % 2 ? 0 : (i >> 1) % 6].lin]);
     }
     const tight = fin.gloss > 0.5 ? 420 : 14;
     for (let j = 0; j < s; j++) {
@@ -250,12 +265,12 @@
           const d = rx * p[0] + ry * p[1] + rz * p[2];
           if (d < 0.6) continue;
           const v = Math.pow(d, tight) * (fin.gloss > 0.5 ? 3.2 : 0.32);
-          er += v; eg += v * 0.6; eb += v * 0.26;
+          er += v * p[3][0]; eg += v * p[3][1]; eb += v * p[3][2];
         }
         const md = Math.max(0, rx * 0.62 + ry * 0.55 + rz * 0.56);
         const moon = Math.pow(md, tight) * (fin.gloss > 0.5 ? 5 : 0.35);
         const fr = Math.pow(1 - nz, 4) * fin.gloss;
-        const dif = 0.16 + 0.28 * Math.max(0, nx * 0.5 + ny * 0.6 + nz * 0.6);
+        const dif = 0.3 + 0.4 * Math.max(0, nx * 0.5 + ny * 0.6 + nz * 0.6);
         const k = 1.5 + fin.gloss;
         const o = (j * s + i) * 4;
         im.data[o] = tone(fin.c[0] * (dif + er * k) + fr * er * 1.6 + moon * 0.8);
@@ -393,8 +408,8 @@
       const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
       const lit = 0.35 + 1.5 * Math.max(0, (i % 2 ? 0.75 : 0.25) + (mx * 0.4 - my * 0.5) / r);
       const g = ctx.createLinearGradient(0, 0, i % 2 ? b[0] : a[0], i % 2 ? b[1] : a[1]);
-      g.addColorStop(0, css(2.6 * lit, 1.7 * lit, 0.75 * lit));
-      g.addColorStop(1, css(0.95 * lit, 0.48 * lit, 0.11 * lit));
+      g.addColorStop(0, css(3 * lit, 0.09 * lit, 0.06 * lit));
+      g.addColorStop(1, css(1.25 * lit, 0.02 * lit, 0.03 * lit));
       ctx.fillStyle = g;
       ctx.beginPath();
       ctx.moveTo(0, 0);
@@ -403,6 +418,13 @@
       ctx.closePath();
       ctx.fill();
     }
+    // Bright bevelled outline
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) ctx.lineTo(...pt(i));
+    ctx.closePath();
+    ctx.strokeStyle = 'rgba(255,130,105,.9)';
+    ctx.lineWidth = r * 0.035;
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -453,28 +475,19 @@ vec4 shade(vec2 uv) {
       return c;
     };
 
-    // Warm micro-lights wound around the tree
-    const bulbs = [];
-    let a = 0;
-    for (let Y = TOP - 26; Y > LOW + 14;) {
-      const r = coneRadius(Y, WIDTH);
-      const q = r * rnd(0.86, 1.02);
-      bulbs.push([Math.cos(a) * q, Y + r * 0.02 + rnd(-6, 6), Math.sin(a) * q]);
-      const da = 17 / (r + 6);
-      a += da * rnd(0.75, 1.25);
-      Y -= da * 6.2;
-    }
+    // Fairy lights wound around the tree: every other one warm, the rest coloured
+    const bulbs = NY.windBulbs(R, WIDTH, 11.5, 5.2, i => (i % 2 ? 1 + (i >> 1) % 7 : 0));
 
     // Ornaments hang on the visible side, kept apart on screen
     const extras = [];
     const placed = [];
-    for (let i = 0; i < 6000 && placed.length < 42; i++) {
+    for (let i = 0; i < 6000 && placed.length < 58; i++) {
       const Y = LOW + 8 + (TOP - LOW - 70) * Math.pow(R(), 1.35);
       const phi = rnd(0.12, Math.PI - 0.12);
       const q = coneRadius(Y, WIDTH) * rnd(0.9, 0.99);
       const p = [Math.cos(phi) * q, Y - 8, Math.sin(phi) * q];
       const x = px(p), y = py(p);
-      if (placed.some(o => Math.hypot(o[0] - x, o[1] - y) < 33)) continue;
+      if (placed.some(o => Math.hypot(o[0] - x, o[1] - y) < 27)) continue;
       placed.push([x, y]);
       const r = rnd(6, 9.2) * (0.75 + 0.25 * (1 - (Y - LOW) / (TOP - LOW)));
       const ball = renderBall(r * scale, FINISH[placed.length % FINISH.length], R);
@@ -517,43 +530,39 @@ vec4 shade(vec2 uv) {
     const wind = NY.windLayer(glc, [lit, paint(false)], SWAY_GLSL);
     mount(wind ? glc : lit);
 
-    const halo = NY.canvas(64, 64), hg = halo.getContext('2d');
-    const rg = hg.createRadialGradient(32, 32, 0, 32, 32, 32);
-    rg.addColorStop(0, 'rgba(255,214,150,.9)');
-    rg.addColorStop(0.12, 'rgba(255,176,88,.42)');
-    rg.addColorStop(0.4, 'rgba(255,140,50,.1)');
-    rg.addColorStop(1, 'rgba(255,120,40,0)');
-    hg.fillStyle = rg;
-    hg.fillRect(0, 0, 64, 64);
-    const lamps = bulbs.filter(b => b[2] > -coneRadius(b[1], WIDTH) * 0.12).map(b => ({
-      x: px(b), y: py(b), near: 0.6 + 0.4 * smooth(-20, 90, b[2]), hr: rnd(9, 15), r: rnd(0.8, 1.25), ph: R() * TAU, sp: rnd(1.2, 3),
+    // Bulbs shimmer one by one on top of the swaying branches
+    const lamps = NY.visibleBulbs(bulbs, WIDTH).map(b => ({
+      x: b.x, y: b.y, near: 0.6 + 0.4 * smooth(-20, 90, b.z), c: b.c, hr: rnd(15, 25), r: rnd(1.1, 1.7), ph: R() * TAU, sp: rnd(1.2, 3),
     }));
     const lg = paper();
     mount(lg.canvas);
 
     // Star with a soft bloom, riding on the swaying top
     const star = paper();
-    const bloom = star.createRadialGradient(200, 34, 0, 200, 34, 62);
-    bloom.addColorStop(0, 'rgba(255,220,150,.75)');
-    bloom.addColorStop(0.2, 'rgba(255,184,92,.26)');
-    bloom.addColorStop(0.5, 'rgba(255,160,70,.07)');
-    bloom.addColorStop(1, 'rgba(255,150,60,0)');
+    const bloom = star.createRadialGradient(200, 26, 0, 200, 26, 86);
+    bloom.addColorStop(0, 'rgba(255,120,90,1)');
+    bloom.addColorStop(0.2, 'rgba(255,40,30,.6)');
+    bloom.addColorStop(0.5, 'rgba(255,20,24,.2)');
+    bloom.addColorStop(1, 'rgba(255,10,20,0)');
     star.fillStyle = bloom;
-    star.fillRect(130, -40, 140, 140);
-    drawStar(star, 200, 36, 17);
+    star.fillRect(110, -60, 180, 175);
+    const starTop = paper();
+    drawStar(starTop, 200, 27, 33);
 
     const front = paper();
     mount(front.canvas);
 
     // Gifts, far ones first
-    const RED = [0.42, 0.018, 0.024], GREEN = [0.018, 0.085, 0.05], KRAFT = [0.36, 0.2, 0.09];
-    const CREAM = [0.6, 0.5, 0.36], GOLD = [0.62, 0.36, 0.08], NAVY = [0.02, 0.045, 0.13];
+    const RED = [0.75, 0.025, 0.035], GREEN = [0.02, 0.2, 0.09], KRAFT = [0.36, 0.2, 0.09];
+    const CREAM = [0.6, 0.5, 0.36], GOLD = [0.62, 0.36, 0.08], NAVY = [0.03, 0.1, 0.42], PLUM = [0.32, 0.04, 0.34];
     [
       { x: -62, z: 62, w: 52, d: 38, h: 36, rot: 0.28, paper: GREEN, ribbon: GOLD },
       { x: 66, z: 60, w: 56, d: 40, h: 40, rot: -0.24, paper: RED, ribbon: CREAM },
       { x: 2, z: 84, w: 44, d: 36, h: 27, rot: -0.12, paper: KRAFT, ribbon: RED },
       { x: -96, z: 104, w: 42, d: 32, h: 22, rot: -0.3, paper: CREAM, stripe: RED, ribbon: RED },
       { x: 100, z: 106, w: 38, d: 32, h: 24, rot: 0.32, paper: NAVY, ribbon: GOLD },
+      { x: -128, z: 84, w: 36, d: 30, h: 30, rot: 0.3, paper: NAVY, ribbon: CREAM },
+      { x: 134, z: 80, w: 38, d: 30, h: 32, rot: -0.3, paper: PLUM, ribbon: GOLD },
       { x: -38, z: 122, w: 32, d: 28, h: 17, rot: 0.2, paper: RED, ribbon: GOLD },
       { x: 48, z: 126, w: 34, d: 26, h: 15, rot: -0.35, paper: GREEN, ribbon: CREAM },
     ].forEach(b => drawGift(front, b, R));
@@ -568,18 +577,15 @@ vec4 shade(vec2 uv) {
         const top = sway(200, 40, w);
         lg.globalAlpha = 0.9 + 0.1 * Math.sin(t * 1.9);
         lg.drawImage(star.canvas, 0, 0, star.canvas.width, 170 * scale, BOX.x + top[0], BOX.y + top[1], BOX.w, 170);
+        lg.globalCompositeOperation = 'source-over'; // the star itself is solid, only its bloom adds light
+        lg.globalAlpha = 1;
+        lg.drawImage(starTop.canvas, 0, 0, starTop.canvas.width, 170 * scale, BOX.x + top[0], BOX.y + top[1], BOX.w, 170);
+        lg.globalCompositeOperation = 'lighter';
         for (const l of lamps) {
           const [dx, dy] = sway(l.x, l.y, w);
           const x = l.x + dx, y = l.y + dy;
           const k = glow(l.x, l.y, t) * (0.86 + 0.14 * Math.sin(t * l.sp + l.ph));
-          const hr = l.hr * l.near * (0.55 + 0.6 * k);
-          lg.globalAlpha = l.near * (0.15 + 0.85 * k);
-          lg.drawImage(halo, x - hr, y - hr, hr * 2, hr * 2);
-          lg.globalAlpha = 0.35 + 0.65 * k;
-          lg.fillStyle = '#fff3dc';
-          lg.beginPath();
-          lg.arc(x, y, l.r, 0, TAU);
-          lg.fill();
+          NY.drawLamp(lg, x, y, l.c, l.r, l.hr * l.near, k, l.near);
         }
       },
       dispose() { if (wind) wind.dispose(); },

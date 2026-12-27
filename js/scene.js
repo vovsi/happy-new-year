@@ -3,18 +3,26 @@
   const NY = (window.NY = window.NY || {});
   const { tone, smooth, clamp } = NY;
   const TAU = Math.PI * 2;
-  const FOG = [40, 58, 96]; // haze colour near the horizon
+  const FOG = [54, 48, 138]; // haze colour near the horizon
 
   let sprites = null;
   // Snow-laden forest spruces, painted once and reused at different distances
   function forestSprites() {
     if (sprites) return sprites;
+    // Each one glows in its own colours, which also tint its snow
     sprites = [
-      { seed: 3, width: 118 }, { seed: 21, width: 138 }, { seed: 34, width: 100 }, { seed: 55, width: 126 },
+      { seed: 3, width: 118, lamps: [1, 5, 1, 4] },
+      { seed: 21, width: 138, lamps: [3, 6, 7, 3] },
+      { seed: 34, width: 104, lamps: [2, 7, 2, 0] },
+      { seed: 55, width: 128, lamps: [0, 4, 0, 1] },
+      { seed: 89, width: 134, lamps: [5, 6, 1, 3, 2, 0] },
     ].map(o => {
       const s = 1.3, c = NY.canvas(400 * s, 600 * s), g = c.getContext('2d');
       g.scale(s, s);
-      NY.paintConifer(g, Object.assign({ branches: 330, needles: 2.1, needleW: 0.72, needleLen: 5.8, snow: 0.95, snowDabs: 1.5 }, o));
+      const bulbs = NY.windBulbs(NY.mulberry32(o.seed), o.width, 20, 7, i => o.lamps[i % o.lamps.length]);
+      NY.paintConifer(g, Object.assign({ branches: 330, needles: 2.1, needleW: 0.72, needleLen: 5.8, snow: 1.15, snowDabs: 1.8, bulbs, gain: 105 }, o));
+      c.bulbs = NY.visibleBulbs(bulbs, o.width);
+      c.main = o.lamps[0];
       return c;
     });
     return sprites;
@@ -95,22 +103,30 @@
     };
 
     /* Distant forest in the haze */
-    [[0.8, 0.075, 0.0], [0.62, 0.105, 0.012]].forEach(([fog, size, dy], li) => {
+    [[0.62, 0.075, 0.0], [0.42, 0.11, 0.012]].forEach(([fog, size, dy], li) => {
       const set = spr.map(s => hazed(s, fog));
       const th = full * size;
       for (let x = -th; x < W + th; x += th * rnd(0.14, 0.34)) {
         const k = 0.55 + 0.75 * fbm((x / full) * 5 + li * 9, li * 4 + 0.5, 3);
-        tree(set[Math.floor(R() * 4)], x, HZ + full * dy + rnd(-1, 2), th * k * rnd(0.8, 1.15));
+        tree(set[Math.floor(R() * set.length)], x, HZ + full * dy + rnd(-1, 2), th * k * rnd(0.8, 1.15));
       }
-      mist(HZ + full * dy, full * 0.05, 0.55);
+      mist(HZ + full * dy, full * 0.05, 0.4);
     });
 
     /* Snow field in perspective */
     const treeH = Math.min(full * 0.53, W * 1.2);
+    const lamps = []; // small lights: { x, y, c, r, h, f } where f is how much the wind moves them
     const treeY = H - full * 0.045 - treeH * (1 - 566 / 600);
     {
       const s = Math.min(1, 2200 / W), w = Math.round(W * s), h = Math.round((H - HZ) * s);
       const m = NY.canvas(w, h), mg = m.getContext('2d'), im = mg.createImageData(w, h);
+      // Coloured floodlights hidden in the drifts: x, y (0..1 of the field), radius, light
+      const spots = [
+        [0.0, 0.95, 0.42, [0.0, 0.42, 1.5]], [1.0, 0.95, 0.42, [0.0, 0.42, 1.5]],
+        [0.17, 0.5, 0.2, [0.7, 0.01, 0.5]], [0.84, 0.48, 0.2, [0.6, 0.01, 0.7]],
+        [0.3, 0.98, 0.2, [0.08, 0.06, 1.1]], [0.7, 0.98, 0.2, [0.3, 0.02, 1.0]],
+        [0.02, 0.4, 0.17, [0.8, 0.05, 0.03]], [0.98, 0.38, 0.17, [0.02, 0.5, 0.25]],
+      ];
       const hgt = (a, b) => fbm(a * 0.7, b * 1.1, 3) * 1.25 + fbm(a * 4 + 7, b * 5.5, 4) * 0.2;
       for (let y = 0; y < h; y++) {
         const v = y / h;
@@ -122,15 +138,21 @@
           const e = 0.05;
           const h0 = hgt(wx, wz);
           const dx = (hgt(wx + e, wz) - h0) / e, dz = (hgt(wx, wz + e) - h0) / e;
-          const lit = clamp(0.5 - dx * 0.42 + dz * 0.2, 0.06, 1.2);
+          const lit = clamp(0.5 - dx * 0.5 + dz * 0.26, 0.04, 1.3);
           const grain = 0.93 + 0.14 * R();
           // Warm light of the garlands spilling around the tree, plus its own shadow
           const tx = (sx - W / 2) / treeH, ty = (sy - treeY) / treeH;
-          const pool = Math.exp(-(tx * tx * 5.5 + ty * ty * 60)) * (0.85 + 0.3 * lit);
+          const pool = 1.35 * Math.exp(-(tx * tx * 4 + ty * ty * 45)) * (0.85 + 0.3 * lit);
           const occ = 1 - 0.75 * Math.exp(-(tx * tx * 26 + (ty + 0.005) * (ty + 0.005) * 900));
-          const b = (0.05 + 0.3 * lit) * grain;
+          const b = (0.04 + 0.34 * lit) * grain;
           const o = (y * w + x) * 4;
-          const r = tone((b * 0.62 + pool * 0.7) * occ), gg = tone((b * 0.83 + pool * 0.42) * occ), bb = tone((b * 1.3 + pool * 0.2) * occ);
+          let r = b * 0.27 + pool * 0.85, gg = b * 0.2 + pool * 0.3, bb = b * 1.9 + pool * 0.05;
+          for (const l of spots) {
+            const qx = (sx - l[0] * W) / full, qy = (sy - HZ - l[1] * (H - HZ)) / full;
+            const k = Math.exp(-(qx * qx + qy * qy * 7) / (l[2] * l[2])) * (0.06 + 1.1 * lit) * grain;
+            r += l[3][0] * k; gg += l[3][1] * k; bb += l[3][2] * k;
+          }
+          r = tone(r * occ); gg = tone(gg * occ); bb = tone(bb * occ);
           im.data[o] = r * (1 - f) + FOG[0] * f;
           im.data[o + 1] = gg * (1 - f) + FOG[1] * f;
           im.data[o + 2] = bb * (1 - f) + FOG[2] * f;
@@ -144,7 +166,7 @@
     /* Cabin with lit windows, far on the left */
     const cabin = (x, y, s) => {
       const glow = g.createRadialGradient(x, y, 0, x, y, s * 2.4);
-      glow.addColorStop(0, 'rgba(255,160,70,.32)');
+      glow.addColorStop(0, 'rgba(255,165,75,.7)');
       glow.addColorStop(1, 'rgba(255,140,50,0)');
       g.save();
       g.translate(0, y * 0.72);
@@ -178,6 +200,10 @@
       g.quadraticCurveTo(x + s * 0.62, y - s * 0.55, x + s * 0.76, y - s * 0.41);
       g.quadraticCurveTo(x, y - s * 0.36, x - s * 0.76, y - s * 0.41);
       g.fill();
+      for (let i = 0; i <= 12; i++) { // lights along the eaves
+        const u = i / 12;
+        lamps.push({ x: x + s * (u - 0.5) * 1.46, y: y - s * (0.41 - 0.2 * u * (1 - u)) + 1, c: i % 6, r: s * 0.013, h: s * 0.11, f: 0 });
+      }
       for (const k of [-0.4, -0.05, 0.3]) {
         const wx = x + k * s, wy = y - s * 0.31, ww = s * 0.14, wh = s * 0.16;
         g.shadowColor = 'rgba(255,150,60,.95)';
@@ -195,7 +221,13 @@
     };
 
     /* Forest edges framing the clearing, far to near */
-    const cabX = W / 2 - Math.max(treeH * 0.42, W * 0.2), cabY = HZ + (H - HZ) * 0.15, cabS = full * 0.062;
+    const cabX = W / 2 - Math.max(treeH * 0.42, W * 0.2), cabY = HZ + (H - HZ) * 0.15, cabS = full * 0.075;
+    const village = [
+      [cabX, cabY, cabS],
+      [W / 2 + Math.max(treeH * 0.4, W * 0.17), HZ + (H - HZ) * 0.1, full * 0.052],
+      [W / 2 - Math.max(treeH * 0.3, W * 0.115), HZ + (H - HZ) * 0.065, full * 0.036],
+      [W / 2 + Math.max(treeH * 0.52, W * 0.245), HZ + (H - HZ) * 0.06, full * 0.034],
+    ];
     const near = [];
     const clear = Math.min(0.36, (treeH * 0.42) / W + 0.05);
     const count = clamp(Math.round((W / full) * 26), 14, 60);
@@ -204,19 +236,19 @@
       const side = i % 2 ? 1 : -1;
       const inner = clear + d * 0.1;
       const x = W / 2 + side * W * (inner + (0.54 - inner) * Math.pow(R(), 0.7));
-      if (Math.abs(x - cabX) < cabS * (1 + d * 1.6)) continue; // keep the cabin in view
+      if (village.some(v => Math.abs(x - v[0]) < v[2] * (1 + d * 1.6))) continue; // keep the houses in view
       const y = HZ + (H - HZ) * (0.07 + 0.42 * d);
       const h = Math.min(full * (0.13 + 0.3 * d) * rnd(0.8, 1.15), y * 1.04); // keep the top inside the sheet
-      near.push({ d, x, y, h, k: Math.floor(R() * 4) });
+      near.push({ d, x, y, h, k: i % spr.length });
     }
     near.sort((a, b) => a.d - b.d);
-    const levels = [0.5, 0.34, 0.2, 0.08, 0].map(f => spr.map(s => (f ? hazed(s, f) : s)));
-    cabin(cabX, cabY, cabS);
+    const levels = [0.36, 0.2, 0.08, 0, 0].map(f => spr.map(s => (f ? hazed(s, f) : s)));
+    village.slice().reverse().forEach(v => cabin(...v));
     const back = g;
     g = sheet(dpr);
     const FK = 0.25;
     const flex = sheet(FK); // red channel: how far each point may bend
-    for (const t of near) {
+    near.forEach((t, ti) => {
       const w = t.h * 0.3;
       g.save();
       g.translate(t.x - w * 0.35, t.y);
@@ -238,6 +270,86 @@
       flex.lineTo(t.x + t.h * 0.08, t.y - t.h * 1.03);
       flex.lineTo(t.x + t.h * 0.3, t.y);
       flex.fill();
+      // Bulbs of this spruce, except those hidden by nearer ones
+      const amp = Math.min(1, t.h / (full * 0.48)), q = t.h / 600;
+      for (const u of spr[t.k].bulbs) {
+        const x = t.x + (u.x - 200) * q, y = t.y - t.h * 0.93 + u.y * q;
+        if (near.slice(ti + 1).some(o => y < o.y && Math.abs(x - o.x) < 0.24 * o.h * (1 - (o.y - y) / o.h))) continue;
+        lamps.push({ x, y, c: u.c, r: 0, h: t.h * 0.036 + 2.5, f: clamp((amp * (t.y - y)) / t.h, 0, 1) });
+      }
+      // Its light on the snow around
+      const pr = t.h * 0.5, glow = NY.LAMPS[spr[t.k].main].glow;
+      back.save();
+      back.globalCompositeOperation = 'lighter';
+      back.translate(t.x, t.y);
+      back.scale(1, 0.24);
+      const pool = back.createRadialGradient(0, 0, 0, 0, 0, pr);
+      pool.addColorStop(0, `rgba(${glow},.55)`);
+      pool.addColorStop(0.5, `rgba(${glow},.2)`);
+      pool.addColorStop(1, `rgba(${glow},0)`);
+      back.fillStyle = pool;
+      back.fillRect(-pr, -pr, pr * 2, pr * 2);
+      back.restore();
+    });
+
+    /* Candle lanterns standing in the snow around the tree */
+    const lanterns = [[-0.4, 0.004, 0.115], [0.4, 0.004, 0.115], [-0.56, 0.022, 0.14], [0.56, 0.022, 0.14]]
+      .map(([dx, dy, k]) => ({ x: W / 2 + dx * treeH, y: treeY + dy * full, s: k * treeH }))
+      .filter(l => l.x > l.s * 0.5 && l.x < W - l.s * 0.5);
+    for (const { x, y, s: z } of lanterns) {
+      g.save();
+      g.translate(x, y);
+      g.scale(1, 0.26);
+      const pool = g.createRadialGradient(0, 0, 0, 0, 0, z * 2.1);
+      pool.addColorStop(0, 'rgba(255,170,80,.75)');
+      pool.addColorStop(0.35, 'rgba(255,150,60,.3)');
+      pool.addColorStop(1, 'rgba(255,140,50,0)');
+      g.fillStyle = pool;
+      g.fillRect(-z * 2.2, -z * 2.2, z * 4.4, z * 4.4);
+      g.restore();
+      const w = z * 0.42, top = y - z * 0.72;
+      const glass = g.createRadialGradient(x, y - z * 0.27, 0, x, y - z * 0.3, z * 0.5);
+      glass.addColorStop(0, '#ffe7ae');
+      glass.addColorStop(0.35, '#f59a3c');
+      glass.addColorStop(1, '#5a2409');
+      g.fillStyle = glass;
+      g.fillRect(x - w / 2, top, w, z * 0.68);
+      const wax = g.createLinearGradient(0, y - z * 0.24, 0, y);
+      wax.addColorStop(0, '#fff0cc');
+      wax.addColorStop(1, '#c07a3c');
+      g.fillStyle = wax;
+      g.fillRect(x - w * 0.2, y - z * 0.24, w * 0.4, z * 0.2);
+      const metal = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      metal.addColorStop(0, '#0c0d12');
+      metal.addColorStop(0.7, '#2b2c35');
+      metal.addColorStop(1, '#6b7288');
+      g.fillStyle = metal;
+      const bar = z * 0.03;
+      for (const bx of [-w / 2, -bar / 2, w / 2 - bar]) g.fillRect(x + bx, top, bar, z * 0.7);
+      g.fillRect(x - w * 0.6, y - z * 0.05, w * 1.2, z * 0.06);
+      g.fillRect(x - w * 0.58, top - z * 0.03, w * 1.16, z * 0.05);
+      g.beginPath();
+      g.moveTo(x - w * 0.55, top - z * 0.02);
+      g.lineTo(x - w * 0.16, top - z * 0.17);
+      g.lineTo(x + w * 0.16, top - z * 0.17);
+      g.lineTo(x + w * 0.55, top - z * 0.02);
+      g.fill();
+      g.strokeStyle = '#3a3c48';
+      g.lineWidth = z * 0.022;
+      g.beginPath();
+      g.arc(x, top - z * 0.21, z * 0.075, 0, TAU);
+      g.stroke();
+      const cap = g.createLinearGradient(0, top - z * 0.2, 0, top);
+      cap.addColorStop(0, '#e6eeff');
+      cap.addColorStop(1, '#8ea3cf');
+      g.fillStyle = cap;
+      g.beginPath();
+      g.moveTo(x - w * 0.6, top - z * 0.015);
+      g.quadraticCurveTo(x - w * 0.42, top - z * 0.16, x - w * 0.14, top - z * 0.19);
+      g.quadraticCurveTo(x, top - z * 0.215, x + w * 0.14, top - z * 0.19);
+      g.quadraticCurveTo(x + w * 0.42, top - z * 0.16, x + w * 0.6, top - z * 0.015);
+      g.quadraticCurveTo(x, top - z * 0.06, x - w * 0.6, top - z * 0.015);
+      g.fill();
     }
     const forest = g;
     g = back;
@@ -265,6 +377,15 @@ vec4 shade(vec2 uv) {
   return texture2D(t0, uv - d * ${full.toFixed(1)} / vec2(${W.toFixed(1)}, ${H.toFixed(1)}));
 }`);
 
+    // Same bend as in the shader above, for the lights hanging on the spruces
+    const bend = (x, y, f, t) => {
+      const u = x / full, v = y / full, k = NY.gust(t - u * 1.5) * full;
+      return [
+        k * (f * f * (0.0045 * Math.sin(t * 0.8 + u * 9) + 0.002 * Math.sin(t * 1.7 + u * 23)) + f * 0.0011 * Math.sin(t * 2.3 + v * 70 + u * 40)),
+        k * f * 0.0011 * Math.sin(t * 1.9 + u * 90 + v * 30),
+      ];
+    };
+
     /* Moving air: mist, chimney smoke, spindrift, glints */
     const puff = (seed, rgb) => {
       const w = 256, h = 96, m = NY.canvas(w, h), mg = m.getContext('2d'), im = mg.createImageData(w, h);
@@ -280,8 +401,8 @@ vec4 shade(vec2 uv) {
       mg.putImageData(im, 0, 0);
       return m;
     };
-    const fogs = [1, 2, 3].map(k => puff(k, [92, 112, 152]));
-    const smoke = [4, 5].map(k => puff(k, [150, 162, 190]));
+    const fogs = [1, 2, 3].map(k => puff(k, [104, 92, 190]));
+    const smoke = [4, 5].map(k => puff(k, [166, 160, 220]));
     const mists = Array.from({ length: 9 }, (_, i) => ({
       s: fogs[i % 3], x: R() * 1.6, y: HZ + full * rnd(-0.015, 0.06), w: full * rnd(0.6, 1.1), h: full * rnd(0.05, 0.1), v: rnd(0.006, 0.016), a: rnd(0.35, 0.65),
     }));
@@ -311,21 +432,38 @@ vec4 shade(vec2 uv) {
         for (const m of drifts) slide(airFront, m, t, m.a * Math.max(0, NY.gust(t) - 0.3 + 0.3 * Math.sin(t * 0.4 + m.ph)));
 
         // Smoke: puffs rise from the chimney, widen and lean with the wind
-        for (let i = 0; i < 16; i++) {
-          const k = (t / 11 + i / 16) % 1, z = cabS * (0.13 + k * 1.05);
-          const x = cabX + cabS * (0.32 + 1.5 * k * k + 0.07 * k * Math.sin(t * 0.7 + i * 2.1));
-          const y = cabY - cabS * (1 + 2 * k);
-          airBack.save();
-          airBack.globalAlpha = 0.5 * Math.min(1, k * 9) * Math.pow(1 - k, 1.4);
-          airBack.translate(x, y);
-          airBack.rotate(i * 1.7 + t * 0.06);
-          airBack.drawImage(smoke[i % 2], -z, -z * 0.7, z * 2, z * 1.4);
-          airBack.restore();
-        }
-        // Hearth light flickering over the windows
-        airBack.globalAlpha = 0.1 + 0.05 * Math.sin(t * 7.3) + 0.05 * Math.sin(t * 11.9 + 1);
-        airBack.fillStyle = '#ffb45c';
-        for (const k of [-0.4, -0.05, 0.3]) airBack.fillRect(cabX + (k - 0.02) * cabS, cabY - cabS * 0.33, cabS * 0.18, cabS * 0.2);
+        village.forEach(([hx, hy, hs], vi) => {
+          for (let i = 0; i < 14; i++) {
+            const k = (t / 11 + i / 14 + vi * 0.37) % 1, z = hs * (0.13 + k * 1.05);
+            airBack.save();
+            airBack.globalAlpha = 0.55 * Math.min(1, k * 9) * Math.pow(1 - k, 1.4);
+            airBack.translate(hx + hs * (0.32 + 1.5 * k * k + 0.07 * k * Math.sin(t * 0.7 + i * 2.1)), hy - hs * (1 + 2 * k));
+            airBack.rotate(i * 1.7 + t * 0.06);
+            airBack.drawImage(smoke[i % 2], -z, -z * 0.7, z * 2, z * 1.4);
+            airBack.restore();
+          }
+          // Hearth light flickering in the windows
+          airBack.globalAlpha = 0.14 + 0.06 * Math.sin(t * 7.3 + vi) + 0.06 * Math.sin(t * 11.9 + vi * 2);
+          airBack.fillStyle = '#ffc070';
+          for (const k of [-0.4, -0.05, 0.3]) airBack.fillRect(hx + (k - 0.02) * hs, hy - hs * 0.33, hs * 0.18, hs * 0.2);
+        });
+
+        airFront.globalCompositeOperation = 'lighter';
+        lamps.forEach((l, i) => {
+          const [dx, dy] = l.f ? bend(l.x, l.y, l.f, t) : [0, 0];
+          NY.drawLamp(airFront, l.x + dx, l.y + dy, l.c, l.r, l.h, 0.68 + 0.32 * Math.sin(t * (1 + (i % 5) * 0.23) + i * 2.4), 0.95);
+        });
+        lanterns.forEach((l, i) => {
+          const k = 0.72 + 0.12 * Math.sin(t * 6.1 + i * 2) + 0.1 * Math.sin(t * 9.7 + i * 5) + 0.06 * Math.sin(t * 17 + i);
+          const fy = l.y - l.s * 0.3;
+          NY.drawLamp(airFront, l.x, fy, 0, 0, l.s * 1.15, k, 0.8);
+          airFront.globalAlpha = 0.95;
+          airFront.fillStyle = '#fff4d2';
+          airFront.beginPath();
+          airFront.ellipse(l.x + Math.sin(t * 5 + i) * l.s * 0.006, fy, l.s * 0.02, l.s * 0.06 * (0.8 + 0.3 * k), 0, 0, TAU);
+          airFront.fill();
+        });
+        airFront.globalCompositeOperation = 'source-over';
 
         airFront.fillStyle = '#f2f7ff';
         for (const p of glints) {

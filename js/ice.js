@@ -19,15 +19,15 @@
     const px = k => (fs * k).toFixed(1);
     const gy0 = opts.top, gy1 = opts.base;
 
-    const glow = `<svg class="glow" ${vb}>${shapes(`${font} fill="#4a90c0"`)}</svg>`;
+    const glow = `<svg class="glow" ${vb}>${shapes(`${font} fill="#3a7cff"`)}</svg>`;
 
     const ice = `<svg class="ice" ${vb}>
       <defs>
         <linearGradient id="${p}-fill" gradientUnits="userSpaceOnUse" x1="0" y1="${gy0}" x2="0" y2="${gy1}">
           <stop offset="0" stop-color="#a9cde2"/>
-          <stop offset=".3" stop-color="#5f94b8"/>
-          <stop offset=".55" stop-color="#2f5f88"/>
-          <stop offset=".8" stop-color="#4c86ae"/>
+          <stop offset=".3" stop-color="#4c9fe0"/>
+          <stop offset=".55" stop-color="#1f5fc0"/>
+          <stop offset=".8" stop-color="#4a8cf0"/>
           <stop offset="1" stop-color="#9cc6dd"/>
         </linearGradient>
         <filter id="${p}-fx" x="-6%" y="-20%" width="112%" height="140%" color-interpolation-filters="sRGB">
@@ -51,7 +51,7 @@
             <feDistantLight azimuth="300" elevation="42"/>
           </feSpecularLighting>
           <feComposite in="s1" in2="shape" operator="in" result="specIn"/>
-          <feSpecularLighting in="relief" surfaceScale="${px(0.06)}" specularConstant=".7" specularExponent="16" lighting-color="#ffb878" result="s2">
+          <feSpecularLighting in="relief" surfaceScale="${px(0.06)}" specularConstant="1.1" specularExponent="12" lighting-color="#ff9a4a" result="s2">
             <feDistantLight azimuth="92" elevation="30"/>
           </feSpecularLighting>
           <feComposite in="s2" in2="shape" operator="in" result="warmIn"/>
@@ -150,7 +150,7 @@
       };
       let lbl = '';
       labels.forEach(lx => {
-        lbl += `<text class="lbl" x="${lx}" y="${VH - 14}" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="30" font-weight="500" letter-spacing="6" fill="#d8e6f2" style="text-transform:uppercase">—</text>`;
+        lbl += `<text class="lbl" x="${lx}" y="${VH - 14}" text-anchor="middle" font-family="-apple-system,'Segoe UI',Roboto,Arial,sans-serif" font-size="30" font-weight="500" letter-spacing="6" fill="#ffe9c8" style="text-transform:uppercase">—</text>`;
       });
       const extra = `<g style="filter:drop-shadow(0 1px 4px rgba(0,8,24,.9))">${lbl}</g>`;
       const glints = [];

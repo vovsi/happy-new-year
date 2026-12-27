@@ -11,6 +11,7 @@
       this.c = canvas;
       this.ctx = canvas.getContext('2d');
       this.flashes = [];
+      this.aurora = NY.buildAurora();
       this.resize();
     }
 
@@ -34,12 +35,12 @@
       g.scale(this.dpr, this.dpr);
 
       const grd = g.createLinearGradient(0, 0, 0, SH);
-      grd.addColorStop(0, '#02040a');
-      grd.addColorStop(0.35, '#040915');
-      grd.addColorStop(0.62, '#0a1428');
-      grd.addColorStop(0.82, '#16243f');
-      grd.addColorStop(0.95, '#283a60');
-      grd.addColorStop(1, '#283a60');
+      grd.addColorStop(0, '#030617');
+      grd.addColorStop(0.35, '#070d2c');
+      grd.addColorStop(0.62, '#101452');
+      grd.addColorStop(0.82, '#2a2580');
+      grd.addColorStop(0.95, '#46349a');
+      grd.addColorStop(1, '#46349a');
       g.fillStyle = grd;
       g.fillRect(0, 0, W, SH);
 
@@ -126,7 +127,7 @@
       halo.addColorStop(1, 'rgba(140,165,220,0)');
       g.fillStyle = halo;
       g.fillRect(mx - mr * 11, my - mr * 11, mr * 22, mr * 22);
-      g.drawImage(this.moon(mr * this.dpr), mx - mr, my - mr, mr * 2, mr * 2);
+      this.disc = { img: this.moon(mr * this.dpr), x: mx, y: my, r: mr };
 
       this.bg = bg;
       const tw = Math.round((W * SH) / 14000);
@@ -187,6 +188,15 @@
       ctx.globalCompositeOperation = 'source-over';
       ctx.globalAlpha = 1;
       ctx.drawImage(this.bg, 0, off, this.W, this.SH);
+
+      if (this.aurora) {
+        this.aurora.draw(t);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.drawImage(this.aurora.canvas, 0, off + this.SH * 0.08, this.W, this.SH * 0.84);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      const m = this.disc; // over the aurora, which must not tint it
+      ctx.drawImage(m.img, m.x - m.r, m.y - m.r + off, m.r * 2, m.r * 2);
 
       ctx.fillStyle = '#fff';
       for (const s of this.tw) {
