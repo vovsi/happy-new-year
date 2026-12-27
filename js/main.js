@@ -202,7 +202,7 @@
       if (now >= target && now < end && dismissed !== target) startCelebration(target, end, now);
       else if (now < target) { mode = 'countdown'; dismissed = null; }
     }
-    if (mode === 'countdown') audio.prelude(preludePhase(target - now));
+    if (mode !== 'celebrate') audio.prelude(now < target ? preludePhase(target - now) : 'calm'); // calm again once the party is over
     render(target, now);
   }
 

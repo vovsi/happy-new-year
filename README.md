@@ -11,7 +11,8 @@ Music during the countdown:
   "We Wish You a Merry Christmas", "Deck the Halls");
 - 1 minute: the same ringing ensemble, brighter ("Joy to the World");
 - 10 seconds: only the ticking clock;
-- after zero: the ringing ensemble at a fast tempo, in two voices and without bass.
+- after zero: the ringing ensemble at a fast tempo, in two voices and without bass;
+- when the fireworks and music time is over: the light music-box tunes again.
 
 ## Run
 
