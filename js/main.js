@@ -91,6 +91,7 @@
   let celebEnd = 0;
   let celebTarget = 0;
   let dismissed = null;
+  let partyOver = false; // keeps the after-party music on when the auto target moves to the next year
   let lastSec = null;
   const timeouts = [];
   const later = (fn, ms) => timeouts.push(setTimeout(fn, ms));
@@ -192,18 +193,26 @@
     return ms <= FESTIVE_MS ? 'festive' : 'calm';
   }
 
+  // Once the party is over the last-minute music plays on, until the next countdown gets close
+  function musicPhase(ms) {
+    return ms <= 0 || (partyOver && ms > FESTIVE_MS) ? 'grand' : preludePhase(ms);
+  }
+
   function check() {
     const now = Date.now();
     const target = getTarget(now);
     const end = target + durMs();
     if (mode === 'celebrate') {
-      if (now >= celebEnd || target !== celebTarget) endCelebration(target !== celebTarget);
+      if (now >= celebEnd || target !== celebTarget) {
+        partyOver = now >= celebEnd;
+        endCelebration(target !== celebTarget);
+      }
     }
     if (mode !== 'celebrate') {
       if (now >= target && now < end && dismissed !== target) startCelebration(target, end, now);
       else if (now < target) { mode = 'countdown'; dismissed = null; }
     }
-    if (mode !== 'celebrate') audio.prelude(now < target ? preludePhase(target - now) : 'calm'); // calm again once the party is over
+    if (mode !== 'celebrate') audio.prelude(musicPhase(target - now));
     render(target, now);
   }
 
@@ -310,6 +319,7 @@
     settings.duration = d > 0 ? d : DEFAULTS.duration;
     save();
     dismissed = null;
+    partyOver = false;
     lastSec = null;
     if (mode === 'celebrate') {
       celebEnd = getTarget(Date.now()) + durMs();
@@ -332,6 +342,7 @@
   });
   $('#btn-stop').addEventListener('click', () => {
     dismissed = celebTarget;
+    partyOver = true;
     endCelebration(true);
     panel.hidden = true;
   });

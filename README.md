@@ -12,7 +12,7 @@ Music during the countdown:
 - 1 minute: the same ringing ensemble, brighter ("Joy to the World");
 - 10 seconds: only the ticking clock;
 - after zero: the ringing ensemble at a fast tempo, in two voices and without bass;
-- when the fireworks and music time is over: the light music-box tunes again.
+- when the fireworks and music time is over: the last-minute music again ("Joy to the World").
 
 ## Run
 
