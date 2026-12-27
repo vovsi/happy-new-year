@@ -171,6 +171,16 @@
     }
   }
 
+  function strings(t, m, d, v, dest) {
+    const end = t + Math.max(0.12, d * 0.95);
+    const g = gainNode(dest);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.09);
+    g.gain.setTargetAtTime(0.0001, end, 0.12);
+    const lp = filter('lowpass', 2400, 0.5, g);
+    for (const det of [-9, 0, 9]) osc('sawtooth', mtof(m), t, end + 0.8, lp, det);
+  }
+
   function pad(t, notes, d, v, dest) {
     const end = t + d;
     const g = gainNode(dest);
@@ -328,9 +338,42 @@
       mel: 'G3:1 | C4:1 C4:0.5 D4:0.5 C4:0.5 B3:0.5 | A3:1 A3:1 A3:1 | D4:1 D4:0.5 E4:0.5 D4:0.5 C4:0.5 | B3:1 G3:1 G3:1 | E4:1 E4:0.5 F4:0.5 E4:0.5 D4:0.5 | C4:1 A3:1 G3:0.5 G3:0.5 | A3:1 D4:1 B3:1 | C4:2 G3:1 | C4:1 C4:1 C4:1 | B3:2 B3:1 | C4:1 B3:1 A3:1 | G3:2 D4:1 | E4:1 D4:1 C4:1 | G4:1 G3:1 G3:0.5 G3:0.5 | A3:1 D4:1 B3:1 | C4:2',
       ch: '-:1 | C:3 | F:3 | D7:3 | G:3 | E7:3 | Am:3 | F:1 G7:2 | C:3 | C:3 | G:3 | Am:3 | G:3 | C:3 | G:3 | F:1 G7:2 | C:2',
     },
+    // "Silent Night" (F. X. Gruber)
+    silent: {
+      bpm: 88, bpb: 3, tr: 0, rep: 1,
+      mel: 'G4:1.5 A4:0.5 G4:1 | E4:3 | G4:1.5 A4:0.5 G4:1 | E4:3 | D5:2 D5:1 | B4:3 | C5:2 C5:1 | G4:3 | A4:2 A4:1 | C5:1.5 B4:0.5 A4:1 | G4:1.5 A4:0.5 G4:1 | E4:3 | A4:2 A4:1 | C5:1.5 B4:0.5 A4:1 | G4:1.5 A4:0.5 G4:1 | E4:3 | D5:2 D5:1 | F5:1.5 D5:0.5 B4:1 | C5:3 | E5:3 | C5:1 G4:1 E4:1 | G4:1.5 F4:0.5 D4:1 | C4:3 | R:3',
+      ch: 'C:3 | C:3 | C:3 | C:3 | G7:3 | G7:3 | C:3 | C:3 | F:3 | F:3 | C:3 | C:3 | F:3 | F:3 | C:3 | C:3 | G7:3 | G7:3 | C:3 | C:3 | C:3 | G7:3 | C:3 | C:3',
+    },
+    // "Adeste Fideles" (traditional), 4/4 with a pickup beat
+    adeste: {
+      bpm: 96, bpb: 4, tr: 5, rep: 2, timp: 'bar', glock: true,
+      mel: 'C4:1 | C4:2 G3:1 C4:1 | D4:2 G3:2 | E4:1 D4:1 E4:1 F4:1 | E4:2 D4:1 C4:1 | C4:2 B3:1 A3:1 | B3:1 C4:1 D4:1 E4:1 | B3:2 A3:1.5 G3:0.5 | G3:4 | G4:2 F4:1 E4:1 | F4:2 E4:2 | D4:1 E4:1 C4:1 D4:1 | B3:1.5 A3:0.5 G3:1 C4:1 | C4:1 B3:1 C4:1 D4:1 | C4:2 G3:1 E4:1 | E4:1 D4:1 E4:1 F4:1 | E4:2 D4:1 E4:1 | F4:1 E4:1 D4:1 C4:1 | B3:2 C4:1 F4:1 | E4:2 D4:1.5 C4:0.5 | C4:3',
+      ch: '-:1 | C:4 | G:4 | C:1 G:1 C:1 F:1 | C:2 G:1 C:1 | Am:2 G:1 D:1 | G:3 C:1 | G:2 D7:2 | G:4 | C:4 | G7:2 C:2 | G:1 C:1 Am:1 G:1 | G:3 C:1 | C:1 G:1 C:1 G:1 | C:4 | C:1 G:1 C:1 G7:1 | C:2 G:1 C:1 | G7:1 C:1 G:1 Am:1 | G:2 C:1 F:1 | C:2 G7:2 | C:3',
+    },
+    // "Joy to the World" (traditional); two passes fill the 60..10 s window before midnight
+    joy: {
+      bpm: 94, bpb: 2, tr: 2, rep: 2, timp: 'bar', glock: true, bells: true, sleigh: true,
+      mel: 'C5:1 B4:0.75 A4:0.25 | G4:1.5 F4:0.5 | E4:1 D4:1 | C4:1.5 G4:0.5 | A4:1.5 A4:0.5 | B4:1.5 B4:0.5 | C5:1.5 C5:0.5 | C5:0.5 B4:0.5 A4:0.5 G4:0.5 | G4:0.75 F4:0.25 E4:0.5 C5:0.5 | C5:0.5 B4:0.5 A4:0.5 G4:0.5 | G4:0.75 F4:0.25 E4:0.5 E4:0.5 | E4:0.5 E4:0.5 E4:0.5 E4:0.25 F4:0.25 | G4:1.5 F4:0.25 E4:0.25 | D4:0.5 D4:0.5 D4:0.5 D4:0.25 E4:0.25 | F4:1.5 E4:0.25 D4:0.25 | C4:0.5 C5:1 A4:0.5 | G4:0.75 F4:0.25 E4:0.5 F4:0.5 | E4:1 D4:1 | C4:2',
+      ch: 'C:2 | C:2 | C:1 G:1 | C:2 | F:2 | G:2 | C:2 | C:2 | C:2 | C:2 | C:2 | C:2 | C:2 | G:2 | G7:2 | C:1 F:1 | C:2 | C:1 G7:1 | C:2',
+    },
   };
 
-  function compile(song, t0) {
+  // Each phase has a playlist, an arrangement (overrides song fields) and a level.
+  // The prelude phases grow from a music box to a full orchestra.
+  const PHASES = {
+    calm: {
+      order: ['silent', 'jingle', 'wish', 'deck'], gain: 0.8, gap: 3,
+      arr: { lead: 'box', tempo: 0.78, rep: 1, timp: null, bells: false, glock: false, sleighVol: 0.02 },
+    },
+    solemn: { order: ['adeste', 'ode'], gain: 0.85, gap: 1.2, arr: { lead: 'strings', bells: false } },
+    grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'full' } },
+    party: { order: ['fanfare', 'ode', 'jingle', 'deck', 'wish'], loop: ['jingle', 'deck', 'wish', 'ode'], gain: 1, gap: 1.2, peal: true, arr: {} },
+  };
+
+  function compile(base, t0, arr) {
+    const song = Object.assign({ lead: 'brass', tempo: 1, sleighVol: 0.07 }, base, arr);
+    song.bpm *= song.tempo;
+    const box = song.lead === 'box';
     const spb = 60 / song.bpm;
     const ev = [];
     let t = t0;
@@ -342,7 +385,11 @@
       for (const [n, b] of mel) {
         if (n !== 'R') {
           const m = midi(n) + song.tr;
-          ev.push({ t: tm, k: 'mel', m, d: b * spb, v: r ? 0.22 : 0.2 });
+          const v = r ? 0.22 : 0.2;
+          if (box) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.2 });
+          else if (song.lead === 'strings') ev.push({ t: tm, k: 'strings', m, d: b * spb, v: 0.13 });
+          else ev.push({ t: tm, k: 'mel', m, d: b * spb, v });
+          if (song.lead === 'full') ev.push({ t: tm, k: 'strings', m: m + 12, d: b * spb, v: 0.06 });
           if (song.glock && (r === 1 || song.rep === 1)) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
         }
         tm += b * spb;
@@ -353,11 +400,15 @@
       for (const [c, b] of chs) {
         if (c !== '-') {
           const C = chord(c, song.tr);
-          ev.push({ t: tc, k: 'pad', notes: C.notes, d: b * spb, v: 0.11 });
+          ev.push({ t: tc, k: 'pad', notes: C.notes, d: b * spb, v: box ? 0.06 : 0.11 });
           for (let q = 0; q < b; q++) {
             const bb = ((pos + q - pickup) % song.bpb + song.bpb) % song.bpb;
             const tq = tc + q * spb;
-            if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * (song.bpb === 3 ? 2 : 1.6), v: 0.32 });
+            if (box) {
+              // Soft broken chords instead of the marching bass
+              ev.push({ t: tq, k: 'glock', m: C.notes[bb % C.notes.length] + 12, v: 0.05 });
+              if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * 2, v: 0.14 });
+            } else if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * (song.bpb === 3 ? 2 : 1.6), v: 0.32 });
             else if (bb === 2 && song.bpb === 4) ev.push({ t: tq, k: 'bass', m: C.fifth, d: spb * 1.6, v: 0.26 });
             if (song.timp === 'bar' && bb === 0) ev.push({ t: tq, k: 'timp', m: C.bass + 12, v: 0.42 });
           }
@@ -366,7 +417,7 @@
         pos += b;
       }
       const end = Math.max(tm, tc);
-      if (song.sleigh) for (let x = start + pickup * spb; x < end - 0.01; x += spb / 2) ev.push({ t: x, k: 'sleigh', v: 0.07 });
+      if (song.sleigh) for (let x = start + pickup * spb; x < end - 0.01; x += spb / 2) ev.push({ t: x, k: 'sleigh', v: song.sleighVol });
       if (song.bells && r === 0) ev.push({ t: start, k: 'bell', f: mtof(55 + song.tr - 12), v: 0.8 });
       if (r === 1 && song.rep > 1) ev.push({ t: start, k: 'crash', v: 0.22 });
       if (song.timp === 'roll') {
@@ -383,12 +434,13 @@
     return { ev, end: t };
   }
 
-  const music = { playing: false, cur: null, i: 0, nextAt: 0, order: [], oi: 0, timer: null, out: null, bells: null };
+  const music = { playing: false, phase: null, quietAt: 0, cur: null, i: 0, nextAt: 0, order: [], oi: 0, timer: null, out: null, bells: null };
 
   function play(e) {
     const out = music.out;
     switch (e.k) {
       case 'mel': brass(e.t, e.m, e.d, e.v, out); break;
+      case 'strings': strings(e.t, e.m, e.d, e.v, out); break;
       case 'glock': glock(e.t, e.m, e.v, out); break;
       case 'pad': pad(e.t, e.notes, e.d, e.v, out); break;
       case 'bass': bass(e.t, e.m, e.d, e.v, out); break;
@@ -412,41 +464,55 @@
 
   function schedule() {
     if (!music.playing) return;
+    const phase = PHASES[music.phase];
     const until = ctx.currentTime + (document.hidden ? 1.6 : 0.3);
     for (;;) {
       if (!music.cur) {
         if (music.nextAt > until) break;
         const name = music.order[music.oi];
         music.oi++;
-        if (music.oi >= music.order.length) { music.order = ['jingle', 'deck', 'wish', 'ode']; music.oi = 0; }
-        music.cur = name === '_peal' ? peal(music.nextAt) : compile(SONGS[name], music.nextAt);
+        if (music.oi >= music.order.length) { music.order = (phase.loop || phase.order).slice(); music.oi = 0; }
+        music.cur = name === '_peal' ? peal(music.nextAt) : compile(SONGS[name], music.nextAt, phase.arr);
         music.isPeal = name === '_peal';
         music.i = 0;
       }
       const ev = music.cur.ev;
       while (music.i < ev.length && ev[music.i].t < until) play(ev[music.i++]);
       if (music.i < ev.length) break;
-      music.nextAt = music.cur.end + (music.isPeal ? 0.2 : 1.2);
+      music.nextAt = music.cur.end + (music.isPeal ? 0.2 : phase.gap);
       music.cur = null;
-      if (!music.isPeal) music.order.splice(music.oi, 0, '_peal');
+      if (phase.peal && !music.isPeal) music.order.splice(music.oi, 0, '_peal');
     }
   }
 
   A.musicPlaying = () => music.playing;
 
-  A.startMusic = function () {
-    if (!A.ready() || music.playing) return;
+  function startPhase(name) {
+    if (!A.ready() || (music.playing && music.phase === name)) return;
+    A.stopMusic(1);
+    const phase = PHASES[name];
     music.playing = true;
+    music.phase = name;
     music.out = ctx.createGain();
+    music.out.gain.value = phase.gain;
     music.out.connect(musicBus);
     music.bells = ctx.createGain();
     music.bells.connect(bellBus);
-    music.order = ['fanfare', 'ode', 'jingle', 'deck', 'wish'];
+    music.order = phase.order.slice();
     music.oi = 0;
     music.cur = null;
-    music.nextAt = ctx.currentTime + 0.1;
+    // Let the previous music fade out first
+    music.nextAt = Math.max(ctx.currentTime + 0.1, music.quietAt);
     schedule();
     music.timer = setInterval(schedule, 40);
+  }
+
+  A.startMusic = () => startPhase('party');
+
+  // Countdown music: 'calm' | 'solemn' | 'grand', or null for silence. Safe to call every frame.
+  A.prelude = function (name) {
+    if (name) startPhase(name);
+    else A.stopMusic(0.8);
   };
 
   A.stopMusic = function (fade) {
@@ -456,6 +522,7 @@
     clearInterval(music.timer);
     const outs = [music.out, music.bells];
     const now = ctx.currentTime;
+    music.quietAt = now + fade * 0.8;
     outs.forEach(g => {
       g.gain.cancelScheduledValues(now);
       g.gain.setValueAtTime(g.gain.value, now);
@@ -480,17 +547,26 @@
     crash(t, 0.35, sfxBus);
   };
 
-  A.tick = function (strong) {
+  // Clock hand: "tick" on even seconds, "tock" on odd ones; the last three also get a bell
+  A.tick = function (sec) {
     if (!A.ready()) return;
     const t = ctx.currentTime + 0.01;
-    [[strong ? 1320 : 1050, 0.3, 0.05], [strong ? 2640 : 2100, 0.1, 0.03]].forEach(([f, v, d]) => {
+    const tock = sec % 2 === 1;
+    // Escapement: a sharp click followed by a weaker one
+    [[0, 1], [0.045, 0.4]].forEach(([dt, a]) => {
       const g = gainNode(sfxBus);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.linearRampToValueAtTime(v, t + 0.002);
-      g.gain.setTargetAtTime(0.0001, t + 0.002, d);
-      osc('sine', f, t, t + 0.4, g);
+      g.gain.setValueAtTime(0.0001, t + dt);
+      g.gain.linearRampToValueAtTime(1.6 * a, t + dt + 0.001);
+      g.gain.setTargetAtTime(0.0001, t + dt + 0.001, 0.012);
+      noise(t + dt, 0.12, filter('bandpass', tock ? 2100 : 3000, 3, g));
+      // Wooden case resonance
+      const w = gainNode(sfxBus);
+      w.gain.setValueAtTime(0.0001, t + dt);
+      w.gain.linearRampToValueAtTime(0.4 * a, t + dt + 0.002);
+      w.gain.setTargetAtTime(0.0001, t + dt + 0.002, 0.025);
+      osc('sine', tock ? 620 : 830, t + dt, t + dt + 0.25, w);
     });
-    if (strong) bell(t, mtof(72), 0.35, bellBus, 0.6);
+    if (sec <= 3) bell(t, mtof(72), 0.35, bellBus, 0.6);
   };
 
   A.launch = function (pan, whistle) {

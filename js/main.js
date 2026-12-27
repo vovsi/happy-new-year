@@ -166,10 +166,18 @@
         el.classList.remove('beat');
         void el.offsetWidth;
         el.classList.add('beat');
-        audio.tick(total <= 3);
+        audio.tick(total);
       }
       lastSec = total;
     }
+  }
+
+  // Music before midnight: the closer, the more solemn; the last seconds belong to the clock
+  const TICK_MS = 10000, GRAND_MS = 60000, SOLEMN_MS = 5 * 60000;
+  function preludePhase(ms) {
+    if (ms <= TICK_MS) return null;
+    if (ms <= GRAND_MS) return 'grand';
+    return ms <= SOLEMN_MS ? 'solemn' : 'calm';
   }
 
   function check() {
@@ -183,6 +191,7 @@
       if (now >= target && now < end && dismissed !== target) startCelebration(target, end, now);
       else if (now < target) { mode = 'countdown'; dismissed = null; }
     }
+    if (mode === 'countdown') audio.prelude(preludePhase(target - now));
     render(target, now);
   }
 

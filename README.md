@@ -4,6 +4,13 @@ Countdown to the New Year: ice-illuminated timer, starry sky, snowfall and a dec
 At zero the camera pans up to the sky, the year and "С Новым Годом!" appear, fireworks launch,
 bells ring and festive music plays (all sound is synthesized with WebAudio, no files).
 
+Music during the countdown:
+
+- more than 5 minutes left: light music-box Christmas tunes;
+- 5 minutes: solemn strings ("Adeste Fideles", "Ode to Joy");
+- 1 minute: full orchestra with bells ("Joy to the World");
+- 10 seconds: only the ticking clock.
+
 ## Run
 
 Static site, no build step and no dependencies. Serve the folder with any static server:
@@ -27,6 +34,6 @@ Gear button (bottom right):
 
 Settings are saved in `localStorage`. Quick URL overrides (not saved):
 
-- `?in=10` — start in 10 seconds;
+- `?in=10` — start in 10 seconds (`?in=305`, `?in=65`, `?in=15` to hear the countdown music change);
 - `?target=2026-12-31T23:59:50` — start at a given local time;
 - `?duration=1` — celebration length in minutes.
