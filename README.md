@@ -1,1 +1,32 @@
-# happy-new-year
+# Happy New Year
+
+Countdown to the New Year: ice-illuminated timer, starry sky, snowfall and a decorated tree.
+At zero the camera pans up to the sky, the year and "С Новым Годом!" appear, fireworks launch,
+bells ring and festive music plays (all sound is synthesized with WebAudio, no files).
+
+## Run
+
+Static site, no build step and no dependencies. Serve the folder with any static server:
+
+```bash
+python3 -m http.server 8765
+```
+
+Then open http://localhost:8765. Opening `index.html` directly from disk also works in most browsers.
+
+Browsers block audio until the first click/keypress on the page, so click anywhere once.
+
+## Settings
+
+Gear button (bottom right):
+
+- target date/time (or "nearest New Year" automatically);
+- fireworks and music duration in minutes (default 15);
+- volume;
+- "Тест: через 10 сек" to start the countdown 10 seconds from now.
+
+Settings are saved in `localStorage`. Quick URL overrides (not saved):
+
+- `?in=10` — start in 10 seconds;
+- `?target=2026-12-31T23:59:50` — start at a given local time;
+- `?duration=1` — celebration length in minutes.

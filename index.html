@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Обратный отсчёт до Нового года</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <canvas id="sky"></canvas>
+  <canvas id="fireworks"></canvas>
+
+  <div id="world">
+    <section id="heaven">
+      <div id="greeting">
+        <div id="greet-year" class="ice-stack"></div>
+        <div id="greet-text">С Новым Годом!</div>
+      </div>
+    </section>
+    <section id="earth">
+      <div id="landscape"></div>
+      <div id="tree"></div>
+      <div id="countdown">
+        <div id="caption">До Нового <span id="cap-year"></span> года осталось</div>
+        <div id="timer" class="ice-stack"></div>
+      </div>
+    </section>
+  </div>
+
+  <canvas id="snow"></canvas>
+  <div id="flash"></div>
+
+  <div id="sound-hint">Нажмите в любом месте, чтобы включить звук</div>
+
+  <div id="ui">
+    <button id="sound-btn" class="icon-btn" title="Звук" aria-label="Звук">
+      <svg class="ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>
+      <svg class="ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6"/><path d="m16 9 6 6"/></svg>
+    </button>
+    <button id="settings-btn" class="icon-btn" title="Настройки" aria-label="Настройки">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+    </button>
+  </div>
+
+  <form id="panel" hidden autocomplete="off">
+    <h3>Настройки</h3>
+    <label class="chk"><input type="checkbox" id="opt-auto"> Ближайший Новый год (автоматически)</label>
+    <label class="row"><span>Дата и время старта</span><input type="datetime-local" id="opt-target" step="1"></label>
+    <label class="row"><span>Салют и музыка, минут</span><input type="number" id="opt-duration" min="0.1" step="0.5"></label>
+    <label class="row"><span>Громкость</span><input type="range" id="opt-volume" min="0" max="1" step="0.01"></label>
+    <div class="btns">
+      <button type="submit" class="primary">Применить</button>
+      <button type="button" id="btn-test">Тест: через 10 сек</button>
+    </div>
+    <button type="button" id="btn-stop" class="ghost" hidden>Остановить праздник</button>
+    <p class="note">Через адресную строку: <code>?in=10&amp;duration=1</code> или <code>?target=2026-12-31T23:59:50</code></p>
+  </form>
+
+  <script src="js/util.js"></script>
+  <script src="js/sky.js"></script>
+  <script src="js/snow.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/ice.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/fireworks.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
