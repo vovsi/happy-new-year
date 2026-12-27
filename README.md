@@ -9,7 +9,7 @@ Music during the countdown:
 - more than 5 minutes left: light music-box Christmas tunes;
 - 5 minutes: ringing bells, flute and harp with sleigh bells ("В лесу родилась ёлочка", "Jingle Bells",
   "We Wish You a Merry Christmas", "Deck the Halls");
-- 1 minute: full orchestra with bells ("Joy to the World");
+- 1 minute: the same ringing ensemble, brighter ("Joy to the World");
 - 10 seconds: only the ticking clock.
 
 ## Run

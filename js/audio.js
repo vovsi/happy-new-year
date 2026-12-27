@@ -171,16 +171,6 @@
     }
   }
 
-  function strings(t, m, d, v, dest) {
-    const end = t + Math.max(0.12, d * 0.95);
-    const g = gainNode(dest);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(v, t + 0.09);
-    g.gain.setTargetAtTime(0.0001, end, 0.12);
-    const lp = filter('lowpass', 2400, 0.5, g);
-    for (const det of [-9, 0, 9]) osc('sawtooth', mtof(m), t, end + 0.8, lp, det);
-  }
-
   function pad(t, notes, d, v, dest) {
     const end = t + d;
     const g = gainNode(dest);
@@ -386,7 +376,7 @@
   };
 
   // Each phase has a playlist, an arrangement (overrides song fields) and a level.
-  // The prelude phases grow from a music box to a full orchestra.
+  // The prelude phases grow from a music box to a sparkling bell ensemble.
   const PHASES = {
     calm: {
       order: ['silent', 'jingle', 'wish', 'deck'], gain: 0.8, gap: 3,
@@ -394,7 +384,7 @@
     },
     // One pass of the playlist fills the 5..1 min window
     festive: { order: ['yolochka', 'jingle', 'wish', 'deck'], gain: 0.95, gap: 1.2, arr: { lead: 'chime', sleigh: true, glock: false, timp: null, bells: false } },
-    grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'full' } },
+    grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'chime', sparkle: true, timp: null, bells: false } },
     party: { order: ['fanfare', 'ode', 'jingle', 'deck', 'wish'], loop: ['jingle', 'deck', 'wish', 'ode'], gain: 1, gap: 1.2, peal: true, arr: {} },
   };
 
@@ -421,7 +411,7 @@
             ev.push({ t: tm, k: 'flute', m: m + 12, d: b * spb, v: 0.09 });
             ev.push({ t: tm, k: 'pluck', m, v: 0.12 });
           } else ev.push({ t: tm, k: 'mel', m, d: b * spb, v });
-          if (song.lead === 'full') ev.push({ t: tm, k: 'strings', m: m + 12, d: b * spb, v: 0.06 });
+          if (song.sparkle) ev.push({ t: tm, k: 'glock', m: m + 24, v: 0.07 });
           if (song.glock && (r === 1 || song.rep === 1)) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
         }
         tm += b * spb;
@@ -477,7 +467,6 @@
     const out = music.out;
     switch (e.k) {
       case 'mel': brass(e.t, e.m, e.d, e.v, out); break;
-      case 'strings': strings(e.t, e.m, e.d, e.v, out); break;
       case 'glock': glock(e.t, e.m, e.v, out); break;
       case 'pluck': pluck(e.t, e.m, e.v, out); break;
       case 'flute': flute(e.t, e.m, e.d, e.v, out); break;
