@@ -222,6 +222,33 @@
     });
   }
 
+  // Harp-like pluck
+  function pluck(t, m, v, dest) {
+    const f = mtof(m);
+    const g = gainNode(dest);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.004);
+    g.gain.setTargetAtTime(0.0001, t + 0.004, 0.22);
+    osc('triangle', f, t, t + 1.6, g);
+    const og = gainNode(g);
+    og.gain.value = 0.25;
+    osc('sine', f * 2, t, t + 1.6, og);
+  }
+
+  // Soft flute that sustains the melody under the bells
+  function flute(t, m, d, v, dest) {
+    const f = mtof(m);
+    const end = t + Math.max(0.1, d * 0.9);
+    const g = gainNode(dest);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(v, t + 0.05);
+    g.gain.setTargetAtTime(0.0001, end, 0.08);
+    osc('sine', f, t, end + 0.6, g);
+    const og = gainNode(g);
+    og.gain.value = 0.18;
+    osc('sine', f * 2, t, end + 0.6, og);
+  }
+
   function timp(t, m, v, dest) {
     const f = mtof(m);
     const g = gainNode(dest);
@@ -366,7 +393,7 @@
       arr: { lead: 'box', tempo: 0.78, rep: 1, timp: null, bells: false, glock: false, sleighVol: 0.02 },
     },
     // One pass of the playlist fills the 5..1 min window
-    festive: { order: ['yolochka', 'jingle', 'wish', 'deck'], gain: 0.95, gap: 1.2, arr: { lead: 'strings', sleigh: true, glock: 'all' } },
+    festive: { order: ['yolochka', 'jingle', 'wish', 'deck'], gain: 0.95, gap: 1.2, arr: { lead: 'chime', sleigh: true, glock: false, timp: null, bells: false } },
     grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'full' } },
     party: { order: ['fanfare', 'ode', 'jingle', 'deck', 'wish'], loop: ['jingle', 'deck', 'wish', 'ode'], gain: 1, gap: 1.2, peal: true, arr: {} },
   };
@@ -375,6 +402,7 @@
     const song = Object.assign({ lead: 'brass', tempo: 1, sleighVol: 0.07 }, base, arr);
     song.bpm *= song.tempo;
     const box = song.lead === 'box';
+    const chime = song.lead === 'chime'; // bells, flute and harp only: no brass, no low bass
     const spb = 60 / song.bpm;
     const ev = [];
     let t = t0;
@@ -388,10 +416,13 @@
           const m = midi(n) + song.tr;
           const v = r ? 0.22 : 0.2;
           if (box) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.2 });
-          else if (song.lead === 'strings') ev.push({ t: tm, k: 'strings', m, d: b * spb, v: 0.13 });
-          else ev.push({ t: tm, k: 'mel', m, d: b * spb, v });
+          else if (chime) {
+            ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.24 });
+            ev.push({ t: tm, k: 'flute', m: m + 12, d: b * spb, v: 0.09 });
+            ev.push({ t: tm, k: 'pluck', m, v: 0.12 });
+          } else ev.push({ t: tm, k: 'mel', m, d: b * spb, v });
           if (song.lead === 'full') ev.push({ t: tm, k: 'strings', m: m + 12, d: b * spb, v: 0.06 });
-          if (song.glock && (r === 1 || song.rep === 1 || song.glock === 'all')) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
+          if (song.glock && (r === 1 || song.rep === 1)) ev.push({ t: tm, k: 'glock', m: m + 12, v: 0.09 });
         }
         tm += b * spb;
       }
@@ -401,7 +432,7 @@
       for (const [c, b] of chs) {
         if (c !== '-') {
           const C = chord(c, song.tr);
-          ev.push({ t: tc, k: 'pad', notes: C.notes, d: b * spb, v: box ? 0.06 : 0.11 });
+          if (!chime) ev.push({ t: tc, k: 'pad', notes: C.notes, d: b * spb, v: box ? 0.06 : 0.11 });
           for (let q = 0; q < b; q++) {
             const bb = ((pos + q - pickup) % song.bpb + song.bpb) % song.bpb;
             const tq = tc + q * spb;
@@ -409,6 +440,11 @@
               // Soft broken chords instead of the marching bass
               ev.push({ t: tq, k: 'glock', m: C.notes[bb % C.notes.length] + 12, v: 0.05 });
               if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * 2, v: 0.14 });
+            } else if (chime) {
+              // Rising harp arpeggio in eighths
+              const n = C.notes.length;
+              ev.push({ t: tq, k: 'pluck', m: bb === 0 ? C.bass + 12 : C.notes[(bb * 2) % n] + 12, v: bb === 0 ? 0.16 : 0.08 });
+              ev.push({ t: tq + spb / 2, k: 'pluck', m: C.notes[(bb * 2 + 1) % n] + 12, v: 0.06 });
             } else if (bb === 0) ev.push({ t: tq, k: 'bass', m: C.bass, d: spb * (song.bpb === 3 ? 2 : 1.6), v: 0.32 });
             else if (bb === 2 && song.bpb === 4) ev.push({ t: tq, k: 'bass', m: C.fifth, d: spb * 1.6, v: 0.26 });
             if (song.timp === 'bar' && bb === 0) ev.push({ t: tq, k: 'timp', m: C.bass + 12, v: 0.42 });
@@ -420,7 +456,7 @@
       const end = Math.max(tm, tc);
       if (song.sleigh) for (let x = start + pickup * spb; x < end - 0.01; x += spb / 2) ev.push({ t: x, k: 'sleigh', v: song.sleighVol });
       if (song.bells && r === 0) ev.push({ t: start, k: 'bell', f: mtof(55 + song.tr - 12), v: 0.8 });
-      if (r === 1 && song.rep > 1) ev.push({ t: start, k: 'crash', v: 0.22 });
+      if (r === 1 && song.rep > 1 && !chime) ev.push({ t: start, k: 'crash', v: 0.22 });
       if (song.timp === 'roll') {
         const lastBar = end - song.bpb * spb;
         ev.push({ t: start, k: 'timp', m: 36 + song.tr, v: 0.55 });
@@ -443,6 +479,8 @@
       case 'mel': brass(e.t, e.m, e.d, e.v, out); break;
       case 'strings': strings(e.t, e.m, e.d, e.v, out); break;
       case 'glock': glock(e.t, e.m, e.v, out); break;
+      case 'pluck': pluck(e.t, e.m, e.v, out); break;
+      case 'flute': flute(e.t, e.m, e.d, e.v, out); break;
       case 'pad': pad(e.t, e.notes, e.d, e.v, out); break;
       case 'bass': bass(e.t, e.m, e.d, e.v, out); break;
       case 'timp': timp(e.t, e.m, e.v, out); break;
