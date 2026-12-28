@@ -7,7 +7,9 @@ When the celebration is over, the timer shows the current time instead of zeros.
 
 Music during the countdown:
 
-- more than 5 minutes left: light music-box Christmas tunes;
+- more than 5 minutes left: light music-box tunes, 13 in rotation (also "O Tannenbaum", "Shchedryk",
+  "The First Noel", "Greensleeves", "O Come, All Ye Faithful", "God Rest Ye Merry, Gentlemen",
+  "Auld Lang Syne", "Good King Wenceslas" and others);
 - 5 minutes: ringing bells, flute and harp with sleigh bells ("В лесу родилась ёлочка", "Jingle Bells",
   "We Wish You a Merry Christmas", "Deck the Halls");
 - 1 minute: the same ringing ensemble, brighter ("Joy to the World");

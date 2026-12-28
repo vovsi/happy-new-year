@@ -335,13 +335,71 @@
       mel: 'C5:1 B4:0.75 A4:0.25 | G4:1.5 F4:0.5 | E4:1 D4:1 | C4:1.5 G4:0.5 | A4:1.5 A4:0.5 | B4:1.5 B4:0.5 | C5:1.5 C5:0.5 | C5:0.5 B4:0.5 A4:0.5 G4:0.5 | G4:0.75 F4:0.25 E4:0.5 C5:0.5 | C5:0.5 B4:0.5 A4:0.5 G4:0.5 | G4:0.75 F4:0.25 E4:0.5 E4:0.5 | E4:0.5 E4:0.5 E4:0.5 E4:0.25 F4:0.25 | G4:1.5 F4:0.25 E4:0.25 | D4:0.5 D4:0.5 D4:0.5 D4:0.25 E4:0.25 | F4:1.5 E4:0.25 D4:0.25 | C4:0.5 C5:1 A4:0.5 | G4:0.75 F4:0.25 E4:0.5 F4:0.5 | E4:1 D4:1 | C4:2',
       ch: 'C:2 | C:2 | C:1 G:1 | C:2 | F:2 | G:2 | C:2 | C:2 | C:2 | C:2 | C:2 | C:2 | C:2 | G:2 | G7:2 | C:1 F:1 | C:2 | C:1 G7:1 | C:2',
     },
+    // "O Tannenbaum" (traditional), 3/4 with a half-beat pickup
+    tannenbaum: {
+      bpm: 104, bpb: 3, tr: 0, rep: 1,
+      mel: 'C4:0.5 | F4:0.75 F4:0.25 F4:1 G4:1 | A4:0.75 A4:0.25 A4:1.5 A4:0.5 | G4:0.5 A4:0.5 Bb4:1 E4:1 | G4:1 F4:1 R:0.5 C4:0.5 | F4:0.75 F4:0.25 F4:1 G4:1 | A4:0.75 A4:0.25 A4:1.5 A4:0.5 | G4:0.5 A4:0.5 Bb4:1 E4:1 | G4:1 F4:1 R:0.5 C5:0.5 | C5:0.5 A4:0.5 D5:1.5 C5:0.5 | C5:0.5 Bb4:0.5 Bb4:1.5 Bb4:0.5 | Bb4:0.5 G4:0.5 C5:1.5 Bb4:0.5 | Bb4:0.5 A4:0.5 A4:1 R:0.5 C4:0.5 | F4:0.75 F4:0.25 F4:1 G4:1 | A4:0.75 A4:0.25 A4:1.5 A4:0.5 | G4:0.5 A4:0.5 Bb4:1 E4:1 | G4:1 F4:2',
+      ch: '-:0.5 | F:3 | F:3 | Gm:2 C7:1 | C7:1 F:2 | F:3 | F:3 | Gm:2 C7:1 | C7:1 F:2 | F:1 Bb:2 | C7:3 | C7:3 | F:3 | F:3 | F:3 | Gm:2 C7:1 | C7:1 F:2',
+    },
+    // "Good King Wenceslas" (traditional)
+    wenceslas: {
+      bpm: 132, bpb: 4, tr: 0, rep: 1,
+      mel: 'G4:1 G4:1 G4:1 A4:1 | G4:1 G4:1 D4:2 | E4:1 D4:1 E4:1 F#4:1 | G4:2 G4:2 | G4:1 G4:1 G4:1 A4:1 | G4:1 G4:1 D4:2 | E4:1 D4:1 E4:1 F#4:1 | G4:2 G4:2 | D5:1 C5:1 B4:1 A4:1 | B4:1 A4:1 G4:2 | E4:1 D4:1 E4:1 F#4:1 | G4:2 G4:2 | D4:1 D4:1 E4:1 F#4:1 | G4:1 G4:1 A4:2 | D5:1 C5:1 B4:1 A4:1 | G4:2 C5:2 | G4:4',
+      ch: 'G:4 | G:4 | C:1 G:1 C:1 D:1 | G:4 | G:4 | G:4 | C:1 G:1 C:1 D:1 | G:4 | G:1 D7:1 G:1 D:1 | G:1 D7:1 G:2 | C:1 G:1 C:1 D:1 | G:4 | G:2 C:1 D:1 | Em:2 D:2 | G:1 D7:1 G:1 D:1 | Em:2 C:2 | G:4',
+    },
+    // "The First Noel" (traditional), 3/4 with a pickup beat
+    noel: {
+      bpm: 112, bpb: 3, tr: 2, rep: 1,
+      mel: 'E4:0.5 D4:0.5 | C4:1.5 D4:0.5 E4:0.5 F4:0.5 | G4:2 A4:0.5 B4:0.5 | C5:1 B4:1 A4:1 | G4:2 A4:0.5 B4:0.5 | C5:1 B4:1 A4:1 | G4:1 A4:1 B4:1 | C5:1 G4:1 F4:1 | E4:2 E4:0.5 D4:0.5 |' +
+        ' C4:1.5 D4:0.5 E4:0.5 F4:0.5 | G4:2 A4:0.5 B4:0.5 | C5:1 B4:1 A4:1 | G4:2 A4:0.5 B4:0.5 | C5:1 B4:1 A4:1 | G4:1 A4:1 B4:1 | C5:1 G4:1 F4:1 | E4:2 E4:0.5 D4:0.5 |' +
+        ' C4:1.5 D4:0.5 E4:0.5 F4:0.5 | G4:2 C5:0.5 B4:0.5 | A4:2 A4:1 | G4:3 | C5:1 B4:1 A4:1 | G4:1 A4:1 B4:1 | C5:1 G4:1 F4:1 | E4:2',
+      ch: '-:1 | C:3 | C:2 G:1 | F:3 | C:2 G:1 | F:3 | C:1 F:1 G:1 | C:2 G7:1 | C:3 |' +
+        ' C:3 | C:2 G:1 | F:3 | C:2 G:1 | F:3 | C:1 F:1 G:1 | C:2 G7:1 | C:3 |' +
+        ' C:3 | C:3 | F:3 | C:3 | F:3 | C:1 F:1 G:1 | C:2 G7:1 | C:2',
+    },
+    // "God Rest Ye Merry, Gentlemen" (traditional), 4/4 with a pickup beat
+    gentlemen: {
+      bpm: 138, bpb: 4, tr: 0, rep: 1,
+      mel: 'E4:1 | E4:1 B4:1 B4:1 A4:1 | G4:1 F#4:1 E4:1 D4:1 | E4:1 F#4:1 G4:1 A4:1 | B4:3 E4:1 | E4:1 B4:1 B4:1 A4:1 | G4:1 F#4:1 E4:1 D4:1 | E4:1 F#4:1 G4:1 A4:1 | B4:3 B4:1 | C5:1 A4:1 B4:1 C5:1 | D5:1 E5:1 B4:1 A4:1 | G4:1 E4:1 F#4:1 G4:1 | A4:2 G4:1 A4:1 | B4:2 C5:1 B4:1 | B4:1 A4:1 G4:1 F#4:1 | E4:2 G4:0.5 F#4:0.5 E4:1 | A4:2 G4:1 A4:1 | B4:1 C5:1 D5:1 E5:1 | B4:1 A4:1 G4:1 F#4:1 | E4:3',
+      ch: '-:1 | Em:4 | C:4 | Em:2 Am:2 | B7:4 | Em:4 | C:4 | Em:2 Am:2 | B7:4 | Am:4 | G:2 Em:2 | Em:4 | D:4 | G:4 | Em:2 B7:2 | Em:4 | D:4 | G:4 | Em:2 B7:2 | Em:3',
+    },
+    // "Shchedryk" / "Carol of the Bells" (M. Leontovych, 1916), the ostinato theme
+    shchedryk: {
+      bpm: 170, bpb: 3, tr: 0, rep: 1,
+      mel: 'Bb4:1 A4:0.5 Bb4:0.5 G4:1 | '.repeat(8) + 'D5:1 C5:0.5 D5:0.5 Bb4:1 | '.repeat(8) + 'Bb4:1 A4:0.5 Bb4:0.5 G4:1 | '.repeat(8) + 'G4:3',
+      ch: 'Gm:3 | Gm7:3 | Eb:3 | Cm7:3 | '.repeat(2) + 'Gm:3 | Bb:3 | Gm7:3 | Bb:3 | '.repeat(2) + 'Gm:3 | Gm7:3 | Eb:3 | Cm7:3 | '.repeat(2) + 'Gm:3',
+    },
+    // "O Come, All Ye Faithful" (J. F. Wade), 4/4 with a pickup beat
+    faithful: {
+      bpm: 118, bpb: 4, tr: 0, rep: 1,
+      mel: 'G4:1 | G4:2 D4:1 G4:1 | A4:2 D4:2 | B4:1 A4:1 B4:1 C5:1 | B4:2 A4:1 G4:1 | G4:2 F#4:1 E4:1 | F#4:1 G4:1 A4:1 B4:1 | F#4:2 E4:1.5 D4:0.5 | D4:4 | D5:2 C5:1 B4:1 | C5:2 B4:2 | A4:1 B4:1 G4:1 A4:1 | F#4:1.5 E4:0.5 D4:1 G4:1 | G4:1 F#4:1 G4:1 A4:1 | G4:2 D4:1 B4:1 | B4:1 A4:1 B4:1 C5:1 | B4:2 A4:1 B4:1 | C5:1 B4:1 A4:1 G4:1 | F#4:2 G4:1 C5:1 | B4:2 A4:1.5 G4:0.5 | G4:3',
+      ch: '-:1 | G:4 | D:4 | G:1 D:1 G:1 C:1 | G:2 D:1 Em:1 | Em:2 D:1 A7:1 | D:1 G:1 D:1 G:1 | D:2 A7:2 | D:4 | G:4 | D7:2 G:2 | D:1 G:1 Em:1 A7:1 | D:3 G:1 | G:1 D:1 G:1 D:1 | G:4 | G:1 D:1 G:1 D7:1 | G:2 D:1 G:1 | Am:1 G:1 D:1 Em:1 | D:2 G:1 C:1 | G:2 D7:2 | G:3',
+    },
+    // "Greensleeves" / "What Child Is This?" (traditional), 3/4 with a pickup beat
+    greensleeves: {
+      bpm: 140, bpb: 3, tr: 0, rep: 1,
+      mel: 'E4:1 | G4:2 A4:1 | B4:1.5 C5:0.5 B4:1 | A4:2 F#4:1 | D4:1.5 E4:0.5 F#4:1 | G4:2 E4:1 | E4:1.5 D#4:0.5 E4:1 | F#4:2 D#4:1 | B3:2 E4:1 | G4:2 A4:1 | B4:1.5 C5:0.5 B4:1 | A4:2 F#4:1 | D4:1.5 E4:0.5 F#4:1 | G4:1.5 F#4:0.5 E4:1 | D#4:1.5 C#4:0.5 D#4:1 | E4:3 | E4:3 |' +
+        ' D5:3 | D5:1.5 C#5:0.5 B4:1 | A4:2 F#4:1 | D4:1.5 E4:0.5 F#4:1 | G4:2 E4:1 | E4:1.5 D#4:0.5 E4:1 | F#4:2 D#4:1 | B3:3 | D5:3 | D5:1.5 C#5:0.5 B4:1 | A4:2 F#4:1 | D4:1.5 E4:0.5 F#4:1 | G4:1.5 F#4:0.5 E4:1 | D#4:1.5 C#4:0.5 D#4:1 | E4:3 | E4:2',
+      ch: '-:1 | Em:3 | Em:3 | D:3 | D:3 | C:3 | Am:3 | B7:3 | B7:3 | Em:3 | Em:3 | D:3 | D:3 | C:3 | B7:3 | Em:3 | Em:3 |' +
+        ' G:3 | G:3 | D:3 | D:3 | C:3 | Am:3 | B7:3 | B7:3 | G:3 | G:3 | D:3 | D:3 | C:3 | B7:3 | Em:3 | Em:2',
+    },
+    // "Auld Lang Syne" (traditional), 4/4 with a pickup beat
+    auld: {
+      bpm: 112, bpb: 4, tr: 0, rep: 1,
+      mel: 'C4:1 | F4:1.5 F4:0.5 F4:1 A4:1 | G4:1.5 F4:0.5 G4:1 A4:1 | F4:1.5 F4:0.5 A4:1 C5:1 | D5:3 D5:1 | C5:1.5 A4:0.5 A4:1 F4:1 | G4:1.5 F4:0.5 G4:1 A4:1 | F4:1.5 D4:0.5 D4:1 C4:1 | F4:3 D5:1 | C5:1.5 A4:0.5 A4:1 F4:1 | G4:1.5 F4:0.5 G4:1 D5:1 | C5:1.5 A4:0.5 A4:1 C5:1 | D5:3 D5:1 | C5:1.5 A4:0.5 A4:1 F4:1 | G4:1.5 F4:0.5 G4:1 A4:1 | F4:1.5 D4:0.5 D4:1 C4:1 | F4:3',
+      ch: '-:1 | F:4 | C7:4 | F:4 | Bb:4 | F:4 | C7:4 | Bb:3 C7:1 | F:4 | F:4 | C7:4 | F:4 | Bb:4 | F:4 | C7:4 | Bb:3 C7:1 | F:3',
+    },
   };
 
   // Each phase has a playlist, an arrangement (overrides song fields) and a level.
   // The prelude phases grow from a music box to a sparkling bell ensemble.
   const PHASES = {
     calm: {
-      order: ['silent', 'jingle', 'wish', 'deck'], gain: 0.8, gap: 3,
+      order: [
+        'silent', 'jingle', 'tannenbaum', 'shchedryk', 'noel', 'wish', 'greensleeves', 'yolochka',
+        'faithful', 'deck', 'gentlemen', 'auld', 'wenceslas',
+      ],
+      gain: 0.8, gap: 3,
       arr: { lead: 'box', tempo: 0.78, rep: 1, timp: null, bells: false, glock: false, sleighVol: 0.02 },
     },
     // One pass of the playlist fills the 5..1 min window
