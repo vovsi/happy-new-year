@@ -27,6 +27,15 @@ python3 -m http.server 8765
 
 Then open http://localhost:8765. Opening `index.html` directly from disk also works in most browsers.
 
+Or run it in Docker (nginx):
+
+```bash
+docker compose up -d --build
+```
+
+Then open http://localhost:8766. Use another port with `PORT=9000 docker compose up -d --build`.
+Stop it with `docker compose down`. After changing the files, run the `up` command again.
+
 Browsers block audio until the first click/keypress on the page, so click anywhere once.
 
 ## Settings

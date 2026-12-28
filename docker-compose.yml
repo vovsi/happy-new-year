@@ -1,0 +1,7 @@
+services:
+  site:
+    build: .
+    container_name: happy-new-year
+    ports:
+      - "127.0.0.1:${PORT:-8766}:80"
+    restart: unless-stopped
