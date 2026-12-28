@@ -99,7 +99,8 @@
       box(u - 0.015, 0.97, 0.15, 0.04);
       return [X(u + 0.06), Y(1)];
     };
-    const snow = g.createLinearGradient(x - s * 0.7, Y(0.5), x + s * 0.7, Y(0.95));
+    const side = NY.MOON.side;
+    const snow = g.createLinearGradient(x - side * s * 0.7, Y(0.5), x + side * s * 0.7, Y(0.95));
     snow.addColorStop(0, '#7284b8');
     snow.addColorStop(0.55, '#a9b9e2');
     snow.addColorStop(1, '#d9e3fb');
@@ -204,7 +205,7 @@
       const [x, y] = spot(X, Z), H = view.pixels(h, Z), src = o.spruce(k, haze);
       g.fillStyle = 'rgba(16,14,52,.4)';
       g.beginPath();
-      g.ellipse(x - H * 0.06, y, H * 0.26, H * 0.05, 0, 0, TAU);
+      g.ellipse(x - NY.MOON.side * H * 0.06, y, H * 0.26, H * 0.05, 0, 0, TAU);
       g.fill();
       g.drawImage(src, 0, 0, src.width, src.height * 0.88, x - H / 3, y - H * 0.87, (H * 400) / 600, H * 0.88); // the rest is under the snow
       const heap = g.createLinearGradient(0, y - H * 0.05, 0, y + H * 0.05); // snow around the lowest branches

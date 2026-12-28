@@ -2,6 +2,7 @@
   'use strict';
   const NY = (window.NY = window.NY || {});
   const { tone, smooth, clamp } = NY;
+  const SIDE = NY.MOON.side;
 
   // Shrinks a sprite in halves so that tiny trees stay crisp
   function shrink(src, h) {
@@ -34,7 +35,7 @@
         for (let y = Math.max(0, Math.floor((c - top) * s)); y < h; y++) {
           const Y = top + y / s, deep = clamp((Y - c) / (foot - c), 0, 1), u = X / full, v = Y / full;
           const fold = p => fbm(p * 9 + l.seed, v * 26, 4);
-          const lit = clamp(0.42 + slope * 1.1 + (fold(u) - fold(u + 0.004)) * 7 + 0.35 * smooth(0.12, 0, deep), 0.05, 1.2);
+          const lit = clamp(0.42 + SIDE * (slope * 1.1 + (fold(u) - fold(u + 0.004)) * 7) + 0.35 * smooth(0.12, 0, deep), 0.05, 1.2);
           const f = l.haze * (0.72 + 0.4 * deep), p = (y * w + x) * 4;
           im.data[p] = tone(lit * 0.3 + 0.02) * (1 - f) + fog[0] * f;
           im.data[p + 1] = tone(lit * 0.36 + 0.025) * (1 - f) + fog[1] * f;
@@ -60,7 +61,7 @@
         const tw = (th * 400) / 600;
         g.fillStyle = `rgba(16,14,52,${0.3 * (1 - l.haze)})`;
         g.beginPath();
-        g.ellipse(x - th * 0.12, y, th * 0.24, th * 0.05, 0, 0, Math.PI * 2);
+        g.ellipse(x - SIDE * th * 0.12, y, th * 0.24, th * 0.05, 0, 0, Math.PI * 2);
         g.fill();
         g.drawImage(set[k], x - tw / 2, y - th * 0.9, tw, th);
       }

@@ -108,8 +108,10 @@
         this.clouds = cl;
       }
       // Moon (visible both from the ground view and the sky view); no stars shine through its dark side
-      const mx = W * 0.87, my = this.H * 0.93;
       const mr = Math.max(26, Math.min(W, this.H) * 0.058);
+      const margin = (W - Math.min(W * 0.94, 1250, this.H)) / 2; // free space beside the timer, see #countdown
+      const mx = W * NY.MOON.x, beside = Math.min(mx, W - mx) + mr * 1.2 < margin;
+      const my = SH - this.H * (1 - (beside ? NY.MOON.y : NY.MOON.low));
       const behind = (x, y) => Math.hypot(x - mx, y - my) < mr + 1;
       const dense = Math.round((W * SH) / 1400);
       for (let i = 0; i < dense; i++) {

@@ -5,7 +5,7 @@
 
   // World units: X right, Z away from the viewer, heights up. Depth d is Z / FAR; d = 1 is the bottom of the window.
   const SPAN = 3.4, FAR = 2.4;
-  const MOON = [0.77, 0.56, 0.3]; // direction towards the moon
+  const MOON = [0.77 * NY.MOON.side, 0.56, 0.3]; // direction towards the moon
 
   // Camera shared by everything that stands on the snow; screen coordinates are window pixels
   NY.groundView = function ({ W, H, HZ, full }) {
@@ -207,7 +207,7 @@
       }
       const open = clamp(1 - ((cnt ? ring / cnt : Y) - Y) * 9, 0.45, 1.25) * contact[c];
       const moon = Math.max(0, nx * MOON[0] + ny * MOON[1] + nz * MOON[2]) * shadow(i, j) * (0.5 + 0.5 * contact[c]);
-      const sky = (0.55 + 0.45 * ny + 0.25 * nx) * open;
+      const sky = (0.55 + 0.45 * ny + 0.25 * nx * NY.MOON.side) * open;
       const soil = pack[c];
       col[0] = moon * 0.5 + sky * 0.06;
       col[1] = moon * 0.6 + sky * 0.075;

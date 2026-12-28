@@ -27,6 +27,11 @@
     return forms[2];
   };
 
+  // The moon in the ground view, in fractions of the window; `low` is its height when there is no room beside
+  // the timer. Everything is lit from its side (-1 left, 1 right)
+  NY.MOON = { x: 0.134, y: 0.18, low: 0.4 };
+  NY.MOON.side = NY.MOON.x < 0.5 ? -1 : 1;
+
   NY.canvas = function (w, h) {
     const c = document.createElement('canvas');
     c.width = Math.max(1, Math.round(w));

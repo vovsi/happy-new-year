@@ -3,8 +3,9 @@
   const NY = (window.NY = window.NY || {});
   const { tone, clamp } = NY;
   const TAU = Math.PI * 2;
+  const SIDE = NY.MOON.side;
 
-  // A ball of packed snow, lit like the ground: cold moon from the right, warm lights from `warm` (-1 left, 1 right)
+  // A ball of packed snow, lit like the ground: cold light from the moon's side, warm lights from `warm` (-1 left, 1 right)
   function ball(rPx, warm, fbm, seed) {
     const s = Math.ceil(rPx * 2 + 4), c = NY.canvas(s, s), g = c.getContext('2d'), im = g.createImageData(s, s);
     for (let j = 0; j < s; j++) {
@@ -14,7 +15,7 @@
         if (!edge) continue;
         const z = Math.sqrt(Math.max(0, 1 - q));
         const lump = (fbm(x * 3 + seed, y * 3 + seed, 3) - 0.5) * 0.7;
-        const moon = Math.max(0, x * 0.62 + y * 0.6 + z * 0.4 + lump * 0.6);
+        const moon = Math.max(0, x * SIDE * 0.62 + y * 0.6 + z * 0.4 + lump * 0.6);
         const glow = Math.max(0, x * warm * 0.8 - y * 0.1 + z * 0.35 + lump * 0.5);
         const sky = (0.62 + 0.38 * y) * (0.55 + 0.45 * z);
         const o = (j * s + i) * 4;
@@ -88,7 +89,7 @@
       g.fill();
       g.fillStyle = 'rgba(190,205,255,.55)';
       g.beginPath();
-      g.arc(cx + r * 0.3, -cy - r * 0.35, r * 0.3, 0, TAU);
+      g.arc(cx + SIDE * r * 0.3, -cy - r * 0.35, r * 0.3, 0, TAU);
       g.fill();
     };
     for (const v of [0.565, 0.5, 0.43]) coal(look * 0.022, v, 0.0155);
@@ -109,7 +110,7 @@
 
     // Knitted scarf with a loose end
     const [dark, light] = o.cloth;
-    const wool = g.createLinearGradient(-0.13, 0, 0.13, 0);
+    const wool = g.createLinearGradient(-0.13 * SIDE, 0, 0.13 * SIDE, 0);
     wool.addColorStop(0, dark);
     wool.addColorStop(0.6, light);
     wool.addColorStop(1, dark);
@@ -136,7 +137,7 @@
     g.translate(0, -0.85);
     g.rotate(look * 0.09);
     if (o.hat === 'top') {
-      const felt = g.createLinearGradient(-0.09, 0, 0.09, 0);
+      const felt = g.createLinearGradient(-0.09 * SIDE, 0, 0.09 * SIDE, 0);
       felt.addColorStop(0, '#0d0c14');
       felt.addColorStop(0.7, '#33323f');
       felt.addColorStop(1, '#5c6079');

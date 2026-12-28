@@ -164,7 +164,7 @@
       wax.addColorStop(1, '#c07a3c');
       g.fillStyle = wax;
       g.fillRect(x - w * 0.2, y - z * 0.24, w * 0.4, z * 0.2);
-      const metal = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+      const metal = g.createLinearGradient(x - (NY.MOON.side * w) / 2, 0, x + (NY.MOON.side * w) / 2, 0);
       metal.addColorStop(0, '#0c0d12');
       metal.addColorStop(0.7, '#2b2c35');
       metal.addColorStop(1, '#6b7288');

@@ -62,11 +62,11 @@
     const bulbs = o.bulbs || [];
     const items = (o.extras || []).slice();
 
-    // Light arriving at a point: night ambient, moon from the right, nearby bulbs
+    // Light arriving at a point: night ambient, moon from its side, nearby bulbs
     const light = (p, up) => {
       const r = Math.hypot(p[0], p[2]);
       const ao = 0.1 + 0.9 * Math.pow(clamp(r / coneRadius(p[1], o.width), 0, 1), 2.2);
-      const moon = Math.max(0, 0.35 + 0.65 * (p[0] / (r + 1))) * ao;
+      const moon = Math.max(0, 0.35 + 0.65 * NY.MOON.side * (p[0] / (r + 1))) * ao;
       let lr = 0, lg = 0, lb = 0;
       for (const b of bulbs) {
         const dx = p[0] - b[0], dy = p[1] - b[1], dz = p[2] - b[2];
@@ -268,10 +268,10 @@
           const v = Math.pow(d, tight) * (fin.gloss > 0.5 ? 3.2 : 0.32);
           er += v * p[3][0]; eg += v * p[3][1]; eb += v * p[3][2];
         }
-        const md = Math.max(0, rx * 0.62 + ry * 0.55 + rz * 0.56);
+        const md = Math.max(0, rx * NY.MOON.side * 0.62 + ry * 0.55 + rz * 0.56);
         const moon = Math.pow(md, tight) * (fin.gloss > 0.5 ? 5 : 0.35);
         const fr = Math.pow(1 - nz, 4) * fin.gloss;
-        const dif = 0.3 + 0.4 * Math.max(0, nx * 0.5 + ny * 0.6 + nz * 0.6);
+        const dif = 0.3 + 0.4 * Math.max(0, nx * NY.MOON.side * 0.5 + ny * 0.6 + nz * 0.6);
         const k = 1.5 + fin.gloss;
         const o = (j * s + i) * 4;
         im.data[o] = tone(fin.c[0] * (dif + er * k) + fr * er * 1.6 + moon * 0.8);
