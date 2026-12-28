@@ -6,10 +6,13 @@
 
   /* ---------------- settings ---------------- */
   const LS_KEY = 'ny-countdown-settings';
-  const DEFAULTS = { auto: true, target: '', duration: 15, volume: 0.8, muted: false };
+  const DEFAULTS = { auto: true, target: '', duration: 15, volume: 0.8, muted: false, lang: 'en' };
   let settings = Object.assign({}, DEFAULTS);
   try { Object.assign(settings, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) { /* ignore */ }
   const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } };
+
+  if (!Object.prototype.hasOwnProperty.call(NY.LANGS, settings.lang)) settings.lang = DEFAULTS.lang;
+  let L = NY.LANGS[settings.lang];
 
   // URL overrides for quick tests (not persisted): ?in=10  ?target=2026-12-31T23:59:50  ?duration=1
   const qs = new URLSearchParams(location.search);
@@ -97,6 +100,10 @@
   const later = (fn, ms) => timeouts.push(setTimeout(fn, ms));
   const clearLater = () => { while (timeouts.length) clearTimeout(timeouts.pop()); };
 
+  function updateTitle() {
+    document.title = mode === 'celebrate' ? L.happy(yearOf(celebTarget)) : L.title;
+  }
+
   function startCelebration(target, end, now) {
     mode = 'celebrate';
     celebTarget = target;
@@ -105,7 +112,7 @@
     const elapsed = (now - target) / 1000;
     const year = yearOf(target);
     NY.buildYear($('#greet-year'), year);
-    document.title = `С Новым ${year} годом!`;
+    updateTitle();
     $('#btn-stop').hidden = false;
 
     if (elapsed < 5) {
@@ -149,7 +156,7 @@
     moveCam(0, quick ? 2.5 : 5, quick ? 0.3 : 3);
     $('#btn-stop').hidden = true;
     mode = 'after';
-    document.title = 'Обратный отсчёт до Нового года';
+    updateTitle();
     updateHint();
   }
 
@@ -169,15 +176,15 @@
       s = t.getSeconds();
     }
     const parts = [];
-    if (d > 0) parts.push({ v: d, n: Math.max(2, String(d).length), label: NY.plural(d, ['день', 'дня', 'дней']) });
-    parts.push({ v: h, n: 2, label: NY.plural(h, ['час', 'часа', 'часов']) });
-    parts.push({ v: m, n: 2, label: NY.plural(m, ['минута', 'минуты', 'минут']) });
-    parts.push({ v: s, n: 2, label: NY.plural(s, ['секунда', 'секунды', 'секунд']) });
+    if (d > 0) parts.push({ v: d, n: Math.max(2, String(d).length), label: L.days(d) });
+    parts.push({ v: h, n: 2, label: L.hours(h) });
+    parts.push({ v: m, n: 2, label: L.minutes(m) });
+    parts.push({ v: s, n: 2, label: L.seconds(s) });
     timer.render(parts);
 
     const year = yearOf(target);
     const cap = $('#caption');
-    const txt = total > 0 ? `До Нового ${year} года осталось` : `С Новым ${year} годом!`;
+    const txt = total > 0 ? L.left(year) : L.happy(year);
     if (cap.textContent !== txt) cap.textContent = txt;
 
     if (total !== lastSec) {
@@ -263,7 +270,7 @@
     const needed = !audio.ready() && !settings.muted;
     hint.classList.toggle('hide', !needed);
     hint.classList.toggle('loud', needed && mode === 'celebrate');
-    hint.textContent = mode === 'celebrate' ? 'Нажмите в любом месте, чтобы включить музыку' : 'Нажмите в любом месте, чтобы включить звук';
+    hint.textContent = mode === 'celebrate' ? L.hintMusic : L.hintSound;
   }
 
   function afterUnlock(ok) {
@@ -287,7 +294,24 @@
   });
   updateHint();
 
+  /* ---------------- language ---------------- */
+  // The caption and the timer labels pick the new language up on the next frame
+  function setLang(lang) {
+    settings.lang = lang;
+    L = NY.LANGS[lang];
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = L[el.dataset.i18n]; });
+    document.querySelectorAll('[data-i18n-title]').forEach(el => {
+      el.title = L[el.dataset.i18nTitle];
+      el.setAttribute('aria-label', el.title);
+    });
+    updateTitle();
+    updateHint();
+  }
+  setLang(settings.lang);
+
   /* ---------------- settings panel ---------------- */
+  const optLang = $('#opt-lang');
   const panel = $('#panel');
   const optAuto = $('#opt-auto');
   const optTarget = $('#opt-target');
@@ -295,6 +319,7 @@
   const optVol = $('#opt-volume');
 
   function fillPanel() {
+    optLang.value = settings.lang;
     optAuto.checked = settings.auto && !urlTarget;
     optTarget.value = settings.target || toLocalInput(getTarget(Date.now()));
     if (urlTarget) optTarget.value = toLocalInput(urlTarget);
@@ -309,6 +334,10 @@
   optAuto.addEventListener('change', () => {
     optTarget.disabled = optAuto.checked;
     if (optAuto.checked) optTarget.value = toLocalInput(autoTarget(Date.now()));
+  });
+  optLang.addEventListener('change', () => {
+    setLang(optLang.value);
+    save();
   });
   optVol.addEventListener('input', () => {
     settings.volume = parseFloat(optVol.value);

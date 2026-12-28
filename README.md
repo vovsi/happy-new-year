@@ -1,7 +1,7 @@
 # Happy New Year
 
 Countdown to the New Year: ice-illuminated timer, starry sky, snowfall and a decorated tree.
-At zero the camera pans up to the sky, the year and "С Новым Годом!" appear, fireworks launch,
+At zero the camera pans up to the sky, the year and "Happy New Year!" appear, fireworks launch,
 bells ring and festive music plays (all sound is synthesized with WebAudio, no files).
 When the celebration is over, the timer shows the current time instead of zeros.
 
@@ -42,10 +42,11 @@ Browsers block audio until the first click/keypress on the page, so click anywhe
 
 Gear button (bottom right):
 
+- language: English (default) or Russian;
 - target date/time (or "nearest New Year" automatically);
 - fireworks and music duration in minutes (default 15);
 - volume;
-- "Тест: через 10 сек" to start the countdown 10 seconds from now.
+- "Test: in 10 sec" to start the countdown 10 seconds from now.
 
 Settings are saved in `localStorage`. Quick URL overrides (not saved):
 

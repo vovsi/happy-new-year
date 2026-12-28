@@ -230,7 +230,7 @@ canvas {
 #panel h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; letter-spacing: .04em; }
 #panel .row { display: flex; flex-direction: column; gap: 5px; margin-bottom: 11px; color: #b9dcf3; }
 #panel .chk { display: flex; align-items: center; gap: 8px; margin-bottom: 11px; cursor: pointer; }
-#panel input[type="datetime-local"], #panel input[type="number"] {
+#panel input[type="datetime-local"], #panel input[type="number"], #panel select {
   width: 100%;
   padding: 8px 10px;
   border-radius: 8px;
