@@ -4,6 +4,8 @@
   const { rand } = NY;
 
   const GLOW = 7; // glow radius in moon radii
+  // The crescent is the disc minus a shifted circle, so its horns reach round like the letter C
+  const SHADE = { x: 0.4, r: 0.86 }, TILT = 0.16; // offset and radius of the shade in moon radii, lean in radians
   // Lunar seas on the unit disc, north up: x, y, half-width, half-height, darkness
   const MARIA = [
     [-0.28, -0.48, 0.32, 0.27, 0.9], // Imbrium
@@ -105,6 +107,10 @@
         cg.putImageData(ci, 0, 0);
         this.clouds = cl;
       }
+      // Moon (visible both from the ground view and the sky view); no stars shine through its dark side
+      const mx = W * 0.87, my = this.H * 0.93;
+      const mr = Math.max(26, Math.min(W, this.H) * 0.058);
+      const behind = (x, y) => Math.hypot(x - mx, y - my) < mr + 1;
       const dense = Math.round((W * SH) / 1400);
       for (let i = 0; i < dense; i++) {
         const t = Math.random();
@@ -112,6 +118,7 @@
         const off = gauss * SH * 0.12;
         const x = ax + (bx - ax) * t + nx * off;
         const y = ay + (by - ay) * t + ny * off;
+        if (behind(x, y)) continue;
         g.fillStyle = `rgba(220,225,255,${rand(0.15, 0.55)})`;
         g.fillRect(x, y, rand(0.4, 1.1), rand(0.4, 1.1));
       }
@@ -122,6 +129,7 @@
       for (let i = 0; i < n; i++) {
         const x = Math.random() * W;
         const y = Math.random() * SH;
+        if (behind(x, y)) continue;
         const fade = Math.pow(1 - y / SH, 0.8);
         const m = Math.pow(Math.random(), 7);
         const r = 0.35 + m * 0.95;
@@ -139,9 +147,6 @@
         }
       }
 
-      // Moon (visible both from the ground view and the sky view)
-      const mx = W * 0.87, my = this.H * 0.93;
-      const mr = Math.max(26, Math.min(W, this.H) * 0.058);
       this.disc = { img: this.moon(mr * this.dpr), glow: this.moonGlow(mr), x: mx, y: my, r: mr };
 
       this.bg = bg;
@@ -155,21 +160,28 @@
       })).filter(q => Math.hypot(q.x - mx, q.y - my) > mr + 3); // none in front of the moon
     }
 
-    // Moonlight scattered in frosty air: tight bloom, wide haze and a faint 22-degree-style ring
+    // Moonlight scattered in frosty air: a tight bloom along the crescent and a wide faint haze
     moonGlow(r) {
-      const R = r * GLOW;
+      const R = (r * GLOW) / 2; // half the resolution is enough for something this soft
+      const arc = [];
+      for (let a = -1.8; a <= 1.81; a += 0.3) {
+        const k = 0.5 + 0.5 * Math.cos(a), q = 0.98 - 0.26 * k, x = -q * Math.cos(a), y = q * Math.sin(a);
+        arc.push([x * Math.cos(TILT) - y * Math.sin(TILT), x * Math.sin(TILT) + y * Math.cos(TILT), k]);
+      }
+      const sum = arc.reduce((s, p) => s + p[2], 0);
       const c = NY.canvas(R * 2, R * 2);
       const g = c.getContext('2d');
       const im = g.createImageData(c.width, c.height);
       for (let j = 0; j < c.height; j++) {
         for (let i = 0; i < c.width; i++) {
-          const d = Math.hypot(i + 0.5 - R, j + 0.5 - R) / r;
-          const edge = 1 - NY.smooth(GLOW * 0.55, GLOW, d);
-          const q = Math.max(0, d - 0.95);
-          const bloom = 0.5 * Math.exp(-q * 3.2), haze = 0.2 * Math.exp(-q * 0.75);
-          const ring = 0.055 * Math.exp(-Math.pow((d - 3.7) / 0.28, 2));
-          const a = (bloom + haze + ring) * edge;
-          const o = (j * c.width + i) * 4, w = bloom / (bloom + haze + ring); // white core, cool haze
+          const x = ((i + 0.5 - R) / r) * 2, y = ((j + 0.5 - R) / r) * 2;
+          const d = Math.hypot(x, y), edge = 1 - NY.smooth(GLOW * 0.5, GLOW, d);
+          let bloom = 0;
+          for (const p of arc) bloom += p[2] * Math.exp(-Math.hypot(x - p[0], y - p[1]) * 3);
+          bloom *= 0.85 / sum;
+          const haze = 0.11 * Math.exp(-Math.hypot(x + 0.5, y) * 0.75);
+          const a = (bloom + haze) * edge;
+          const o = (j * c.width + i) * 4, w = bloom / (bloom + haze); // white core, cool haze
           im.data[o] = 165 + 80 * w;
           im.data[o + 1] = 190 + 58 * w;
           im.data[o + 2] = 250 + 5 * w;
@@ -180,7 +192,7 @@
       return c;
     }
 
-    // Full moon shaded per pixel: the real near-side maria, ray craters, small relief
+    // Crescent shaped like the letter C, shaded per pixel: near-side maria, ray craters, small relief
     moon(r) {
       const s = Math.ceil(r * 2);
       const c = NY.canvas(s, s);
@@ -194,7 +206,6 @@
           const x = ((i + 0.5) / s) * 2 - 1, y = ((j + 0.5) / s) * 2 - 1;
           const d = Math.hypot(x, y);
           if (d >= 1) continue;
-          const z = Math.sqrt(1 - d * d);
           // Noise-warped coordinates give the maria ragged shores
           const wx = x + 0.2 * (fbm(x * 3.5 + 4, y * 3.5 + 8, 5) - 0.5);
           const wy = y + 0.2 * (fbm(x * 3.5 + 24, y * 3.5 + 18, 5) - 0.5);
@@ -217,14 +228,17 @@
             v += k * (Math.exp(-q / (cr * 2)) + 0.6 * streak * Math.exp(-q / len));
             if (q < cr * 0.6) v -= k * 0.7;
           }
-          const light = 0.62 + 0.42 * Math.pow(z, 0.6) - 0.07 * (x + y);
+          const sx = x * Math.cos(TILT) + y * Math.sin(TILT), sy = y * Math.cos(TILT) - x * Math.sin(TILT);
+          const lit = Math.hypot(sx - SHADE.x, sy) - SHADE.r; // how far the point is from the shade
+          const day = NY.smooth(-0.02, 0.2, lit + 0.06 * (v - 0.9));
+          const light = 0.8 + 0.24 * day;
           const l = NY.clamp(v * light, 0, 1.02);
           const o = (j * s + i) * 4;
           // White highlands, slightly bluish maria
           im.data[o] = 255 * Math.min(1, l * (1.04 - 0.07 * maria));
           im.data[o + 1] = 253 * Math.min(1, l * (1.03 - 0.02 * maria));
           im.data[o + 2] = 255 * Math.min(1, l * (1.04 + 0.03 * maria));
-          im.data[o + 3] = 255 * Math.min(1, (1 - d) * r);
+          im.data[o + 3] = 255 * Math.min(1, (1 - d) * r) * day;
         }
       }
       g.putImageData(im, 0, 0);

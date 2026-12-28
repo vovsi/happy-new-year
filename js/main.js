@@ -6,7 +6,7 @@
 
   /* ---------------- settings ---------------- */
   const LS_KEY = 'ny-countdown-settings';
-  const DEFAULTS = { auto: true, target: '', duration: 15, volume: 0.8, muted: false, lang: 'en' };
+  const DEFAULTS = { auto: true, target: '', duration: 15, volume: 0.8, muted: false, lang: 'en', eco: false };
   let settings = Object.assign({}, DEFAULTS);
   try { Object.assign(settings, JSON.parse(localStorage.getItem(LS_KEY) || '{}')); } catch (e) { /* ignore */ }
   const save = () => { try { localStorage.setItem(LS_KEY, JSON.stringify(settings)); } catch (e) { /* ignore */ } };
@@ -43,6 +43,13 @@
   };
 
   /* ---------------- scene ---------------- */
+  // Eco mode: a still picture without WebGL and moving layers, see still() below
+  const applyEco = () => {
+    NY.still = settings.eco;
+    document.body.classList.toggle('eco', settings.eco);
+    audio.setRelaxed(settings.eco);
+  };
+  applyEco();
   const sky = new NY.Sky($('#sky'));
   const snow = new NY.Snow($('#snow'));
   const fw = new NY.Fireworks($('#fireworks'), sky, audio);
@@ -58,7 +65,7 @@
     if (size === sceneSize) return;
     sceneSize = size;
     scene.forEach(p => p.dispose());
-    scene = [NY.buildLandscape($('#landscape')), NY.buildTree($('#tree'))];
+    scene = [NY.buildLandscape($('#landscape'), $('#drift')), NY.buildTree($('#tree'))];
   }
 
   function onResize() {
@@ -68,8 +75,9 @@
     snow.resize();
     fw.resize();
     clearTimeout(sceneTimer);
-    if (sceneSize) sceneTimer = setTimeout(paintScene, 250);
-    else paintScene();
+    if (!sceneSize) { paintScene(); return; }
+    if (settings.eco) drawStill();
+    sceneTimer = setTimeout(() => { paintScene(); if (settings.eco) drawStill(); }, 250);
   }
   window.addEventListener('resize', onResize);
   onResize();
@@ -123,15 +131,15 @@
       audio.zero();
       audio.chimes(12, 2.4);
       later(() => audio.startMusic(), 1200);
-      fw.start(true);
+      if (!settings.eco) fw.start(true);
       moveCam(1, 5.5, 0.7);
-      later(() => greeting.classList.add('show'), 4200);
+      later(() => greeting.classList.add('show'), settings.eco ? 0 : 4200);
     } else {
       // Page opened in the middle of the celebration
       audio.startMusic();
-      fw.start(false);
+      if (!settings.eco) fw.start(false);
       moveCam(1, 2.5, 0);
-      later(() => greeting.classList.add('show'), 1500);
+      later(() => greeting.classList.add('show'), settings.eco ? 0 : 1500);
     }
     scheduleFinale();
     updateHint();
@@ -232,7 +240,8 @@
 
   /* ---------------- main loop ---------------- */
   let lastT = performance.now();
-  let clock = 0;
+  let clock = 0, raf = 0, stillTimer = null;
+  const placeWorld = () => { world.style.transform = `translate3d(0, ${((cam - 1) * H).toFixed(1)}px, 0)`; };
   function frame(t) {
     const dt = Math.min(0.05, (t - lastT) / 1000);
     lastT = t;
@@ -241,7 +250,7 @@
     const prev = cam;
     cam = camAt(t);
     const dCam = cam - prev;
-    world.style.transform = `translate3d(0, ${((cam - 1) * H).toFixed(1)}px, 0)`;
+    placeWorld();
     if (dCam) {
       fw.shift(dCam * H);
       snow.shift(dCam * H);
@@ -252,10 +261,47 @@
     fw.draw(dt);
     snow.update(dt);
     snow.draw();
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
-  setInterval(() => { if (document.hidden) check(); }, 250);
+
+  // Eco mode: the picture is drawn only when the view changes, the clock wakes the page up once a second
+  function drawStill() {
+    cam = camAnim.to;
+    placeWorld();
+    sky.draw(cam, clock, 0);
+    scene.forEach(p => p.draw(clock));
+  }
+  function still() {
+    check();
+    if (cam !== camAnim.to) drawStill();
+    const now = Date.now(), left = getTarget(now) - now;
+    stillTimer = setTimeout(still, (left > 0 ? left % 1000 : 1000 - (now % 1000)) + 5);
+  }
+
+  function run() {
+    cancelAnimationFrame(raf);
+    clearTimeout(stillTimer);
+    lastT = performance.now();
+    if (!settings.eco) { raf = requestAnimationFrame(frame); return; }
+    drawStill();
+    still();
+  }
+  run();
+  setInterval(() => { if (document.hidden && !settings.eco) check(); }, 250);
+
+  function setEco(on) {
+    settings.eco = on;
+    applyEco();
+    sceneSize = '';
+    paintScene();
+    timer.key = ''; // rebuilt with or without the moving light
+    if (mode === 'celebrate') {
+      NY.buildYear($('#greet-year'), yearOf(celebTarget));
+      if (on) fw.stop();
+      else fw.start(false);
+    }
+    run();
+  }
 
   /* ---------------- sound UI ---------------- */
   const soundBtn = $('#sound-btn');
@@ -317,6 +363,7 @@
   const optTarget = $('#opt-target');
   const optDur = $('#opt-duration');
   const optVol = $('#opt-volume');
+  const optEco = $('#opt-eco');
 
   function fillPanel() {
     optLang.value = settings.lang;
@@ -326,6 +373,7 @@
     optTarget.disabled = optAuto.checked;
     optDur.value = urlDuration || settings.duration;
     optVol.value = settings.volume;
+    optEco.checked = settings.eco;
   }
   $('#settings-btn').addEventListener('click', () => {
     if (panel.hidden) fillPanel();
@@ -337,6 +385,10 @@
   });
   optLang.addEventListener('change', () => {
     setLang(optLang.value);
+    save();
+  });
+  optEco.addEventListener('change', () => {
+    setEco(optEco.checked);
     save();
   });
   optVol.addEventListener('input', () => {

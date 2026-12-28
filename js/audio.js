@@ -389,6 +389,101 @@
       mel: 'C4:1 | F4:1.5 F4:0.5 F4:1 A4:1 | G4:1.5 F4:0.5 G4:1 A4:1 | F4:1.5 F4:0.5 A4:1 C5:1 | D5:3 D5:1 | C5:1.5 A4:0.5 A4:1 F4:1 | G4:1.5 F4:0.5 G4:1 A4:1 | F4:1.5 D4:0.5 D4:1 C4:1 | F4:3 D5:1 | C5:1.5 A4:0.5 A4:1 F4:1 | G4:1.5 F4:0.5 G4:1 D5:1 | C5:1.5 A4:0.5 A4:1 C5:1 | D5:3 D5:1 | C5:1.5 A4:0.5 A4:1 F4:1 | G4:1.5 F4:0.5 G4:1 A4:1 | F4:1.5 D4:0.5 D4:1 C4:1 | F4:3',
       ch: '-:1 | F:4 | C7:4 | F:4 | Bb:4 | F:4 | C7:4 | Bb:3 C7:1 | F:4 | F:4 | C7:4 | F:4 | Bb:4 | F:4 | C7:4 | Bb:3 C7:1 | F:3',
     },
+    // "Angels We Have Heard on High" (traditional)
+    angels: {
+      bpm: 118, bpb: 4, tr: 0, rep: 1,
+      mel: 'A4:1 A4:1 A4:1 C5:1 | C5:1.5 Bb4:0.5 A4:2 | A4:1 G4:1 A4:1 C5:1 | A4:1.5 G4:0.5 F4:2 | '.repeat(2) +
+        'C5:2 D5:0.5 C5:0.5 Bb4:0.5 A4:0.5 | Bb4:2 C5:0.5 Bb4:0.5 A4:0.5 G4:0.5 | A4:2 Bb4:0.5 A4:0.5 G4:0.5 F4:0.5 | G4:1.5 C4:0.5 C4:2 | F4:1 G4:1 A4:1 Bb4:1 | A4:2 G4:2 | ' +
+        'C5:2 D5:0.5 C5:0.5 Bb4:0.5 A4:0.5 | Bb4:2 C5:0.5 Bb4:0.5 A4:0.5 G4:0.5 | A4:2 Bb4:0.5 A4:0.5 G4:0.5 F4:0.5 | G4:1.5 C4:0.5 C4:2 | F4:1 G4:1 A4:1 Bb4:1 | A4:2 G4:2 | F4:4',
+      ch: 'F:4 | C7:2 F:2 | F:1 C7:1 F:2 | C7:2 F:2 | '.repeat(2) + 'F:2 D7:2 | Gm:2 C7:2 | F:2 Bb:2 | C7:4 | F:1 C7:1 F:1 Bb:1 | F:2 C7:2 | '.repeat(2) + 'F:4',
+    },
+    // "Hark! The Herald Angels Sing" (F. Mendelssohn)
+    hark: {
+      bpm: 116, bpb: 4, tr: 0, rep: 1,
+      mel: 'D4:1 G4:1 G4:1.5 F#4:0.5 | G4:1 B4:1 B4:1 A4:1 | D5:1 D5:1 D5:1.5 C5:0.5 | B4:1 A4:1 B4:2 | D4:1 G4:1 G4:1.5 F#4:0.5 | G4:1 B4:1 B4:1 A4:1 | D5:1 A4:1 A4:1.5 F#4:0.5 | F#4:1 E4:1 D4:2 |' +
+        ' D5:1 D5:1 D5:1 G4:1 | C5:1 B4:1 B4:1 A4:1 | D5:1 D5:1 D5:1 G4:1 | C5:1 B4:1 B4:1 A4:1 | E5:1 E5:1 E5:1 D5:1 | C5:1 B4:1 C5:2 | A4:1 B4:0.5 C5:0.5 D5:1.5 G4:0.5 | G4:1 A4:1 B4:2 |' +
+        ' E5:1.5 E5:0.5 E5:1 D5:1 | C5:1 B4:1 C5:2 | A4:1 B4:0.5 C5:0.5 D5:1.5 G4:0.5 | G4:1 A4:1 G4:2',
+      ch: 'G:4 | G:3 D:1 | G:4 | G:1 D:1 G:2 | G:4 | G:3 D:1 | D:4 | A7:2 D:2 | G:4 | D7:1 G:2 D:1 | G:4 | D7:1 G:2 D:1 | C:4 | Am:1 E7:1 Am:2 | D7:2 G:2 | G:1 D7:1 G:2 | C:4 | Am:1 E7:1 Am:2 | D7:2 G:2 | G:1 D7:1 G:2',
+    },
+    // "Away in a Manger" (J. R. Murray, 1887), 3/4 with a pickup beat
+    away: {
+      bpm: 104, bpb: 3, tr: 0, rep: 1,
+      mel: 'C5:1 | C5:1.5 Bb4:0.5 A4:1 | A4:1.5 G4:0.5 F4:1 | F4:1 E4:1 D4:1 | C4:2 C4:1 | C4:1.5 D4:0.5 C4:1 | C4:1 G4:1 E4:1 | D4:1 C4:1 F4:1 | A4:2 C5:1 |' +
+        ' C5:1.5 Bb4:0.5 A4:1 | A4:1.5 G4:0.5 F4:1 | F4:1 E4:1 D4:1 | C4:2 C4:1 | Bb4:1.5 A4:0.5 G4:1 | A4:1 G4:1 F4:1 | G4:1 D4:1 E4:1 | F4:2',
+      ch: '-:1 | F:3 | F:3 | Bb:3 | F:3 | C7:3 | C7:3 | F:3 | F:3 | F:3 | F:3 | Bb:3 | F:3 | C7:3 | F:3 | Gm:1 C7:2 | F:2',
+    },
+    // "We Three Kings" (J. H. Hopkins, 1857)
+    kings: {
+      bpm: 150, bpb: 3, tr: 0, rep: 1,
+      mel: 'B4:2 A4:1 | G4:2 E4:1 | F#4:1 G4:1 F#4:1 | E4:3 | '.repeat(2) + 'G4:2 G4:1 | A4:2 A4:1 | B4:2 B4:1 | D5:1 C5:1 B4:1 | A4:1 B4:1 A4:1 | G4:2 F#4:1 | E4:3 | F#4:3 |' +
+        ' G4:2 G4:1 | G4:2 D4:1 | G4:2 E4:1 | G4:3 | G4:2 G4:1 | G4:2 D4:1 | G4:2 E4:1 | G4:3 | G4:2 G4:1 | A4:2 B4:1 | C5:2 B4:1 | A4:2 B4:1 | G4:2 G4:1 | G4:2 D4:1 | G4:2 E4:1 | G4:3',
+      ch: 'Em:3 | Em:3 | B7:3 | Em:3 | '.repeat(2) + 'G:3 | D:3 | G:3 | G:3 | Am:3 | B7:3 | Em:3 | D7:3 | G:3 | G:3 | C:3 | G:3 | G:3 | G:3 | C:3 | G:3 | G:3 | D:3 | C:3 | D7:3 | G:3 | G:3 | C:3 | G:3',
+    },
+    // "Jolly Old Saint Nicholas" (traditional)
+    nicholas: {
+      bpm: 132, bpb: 4, tr: 0, rep: 1, sleigh: true,
+      mel: 'B4:1 B4:1 B4:1 B4:1 | A4:1 A4:1 A4:2 | G4:1 G4:1 G4:1 G4:1 | B4:4 | E4:1 E4:1 E4:1 E4:1 | D4:1 D4:1 G4:2 | A4:1 G4:1 A4:1 B4:1 | A4:4 |' +
+        ' B4:1 B4:1 B4:1 B4:1 | A4:1 A4:1 A4:2 | G4:1 G4:1 G4:1 G4:1 | B4:4 | E4:1 E4:1 E4:1 E4:1 | D4:1 D4:1 G4:2 | A4:1 G4:1 A4:1 B4:1 | G4:4',
+      ch: 'G:4 | D:4 | Em:4 | G:4 | C:4 | G:4 | A7:4 | D7:4 | G:4 | D:4 | Em:4 | G:4 | C:4 | G:4 | D7:4 | G:4',
+    },
+    // "Ding Dong! Merrily on High" (T. Arbeau, 1589)
+    dingdong: {
+      bpm: 138, bpb: 4, tr: -5, rep: 1,
+      mel: 'C5:1 C5:1 D5:0.5 C5:0.5 B4:0.5 A4:0.5 | G4:3 G4:1 | A4:1 C5:1 C5:1 B4:1 | C5:2 C5:2 | '.repeat(2) +
+        ('G5:1.5 F5:0.5 E5:0.5 F5:0.5 G5:0.5 E5:0.5 | F5:1.5 E5:0.5 D5:0.5 E5:0.5 F5:0.5 D5:0.5 | E5:1.5 D5:0.5 C5:0.5 D5:0.5 E5:0.5 C5:0.5 | D5:1.5 C5:0.5 B4:0.5 C5:0.5 D5:0.5 B4:0.5 |' +
+        ' C5:1.5 B4:0.5 A4:0.5 B4:0.5 C5:0.5 A4:0.5 | B4:1.5 A4:0.5 G4:1 G4:1 | A4:1 C5:1 C5:1 B4:1 | C5:2 C5:2 | ').repeat(2),
+      ch: 'C:2 F:2 | C:4 | F:1 C:1 G7:2 | C:4 | '.repeat(2) + 'C:4 | Dm:4 | C:4 | G:4 | F:4 | G:4 | F:1 C:1 G7:2 | C:4 | '.repeat(2),
+    },
+    // "O Come, O Come, Emmanuel" (15th century), 4/4 with a pickup beat
+    emmanuel: {
+      bpm: 104, bpb: 4, tr: 0, rep: 1,
+      mel: 'E4:1 | G4:1 B4:1 B4:1 B4:1 | A4:1 C5:1 B4:1 A4:1 | G4:3 A4:1 | B4:1 G4:1 E4:1 G4:1 | A4:1 F#4:1 E4:1 D4:1 | E4:3 A4:1 | A4:1 E4:1 E4:1 F#4:1 | G4:2 F#4:1 E4:1 | D4:3 G4:1 | A4:1 B4:1 B4:1 B4:1 | A4:1 C5:1 B4:1 A4:1 | G4:3 D5:1 |' +
+        ' D5:3 B4:1 | B4:3 B4:1 | A4:1 C5:1 B4:1 A4:1 | G4:3 A4:1 | B4:1 G4:1 E4:1 G4:1 | A4:1 F#4:1 E4:1 D4:1 | E4:3',
+      ch: '-:1 | Em:4 | Am:2 D:2 | G:4 | Em:4 | Am:2 D:2 | Em:4 | Am:4 | Em:4 | D:4 | G:4 | Am:2 D:2 | G:4 | D:4 | Em:4 | Am:2 D:2 | G:4 | Em:4 | Am:2 D:2 | Em:3',
+    },
+    // "Morgen kommt der Weihnachtsmann" (to the 18th-century "Ah! vous dirai-je, maman")
+    morgen: {
+      bpm: 120, bpb: 4, tr: 5, rep: 1,
+      mel: 'C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2 | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 | G4:1 G4:1 F4:1 F4:1 | E4:1 E4:1 D4:2 | C4:1 C4:1 G4:1 G4:1 | A4:1 A4:1 G4:2 | F4:1 F4:1 E4:1 E4:1 | D4:1 D4:1 C4:2',
+      ch: 'C:4 | F:2 C:2 | F:2 C:2 | G7:2 C:2 | C:2 F:2 | C:2 G:2 | C:2 F:2 | C:2 G:2 | C:4 | F:2 C:2 | F:2 C:2 | G7:2 C:2',
+    },
+    // "Ihr Kinderlein, kommet" (J. A. P. Schulz, 1794), 2/4 with a half-beat pickup
+    kinderlein: {
+      bpm: 84, bpb: 2, tr: 2, rep: 1,
+      mel: 'G4:0.5 | G4:1 E4:0.5 G4:0.5 | G4:1 E4:0.5 G4:0.5 | F4:1 D4:0.5 F4:0.5 | E4:1.5 G4:0.5 | G4:1 E4:0.5 G4:0.5 | G4:1 E4:0.5 G4:0.5 | F4:1 D4:0.5 F4:0.5 | E4:1.5 E4:0.5 |' +
+        ' D4:1 D4:0.5 D4:0.5 | F4:1 F4:0.5 F4:0.5 | E4:1 E4:0.5 E4:0.5 | A4:1.5 A4:0.5 | G4:1 G4:0.5 G4:0.5 | C5:1 G4:0.5 E4:0.5 | G4:1 F4:0.5 D4:0.5 | C4:1.5',
+      ch: '-:0.5 | C:2 | C:2 | G7:2 | C:2 | C:2 | C:2 | G7:2 | C:2 | G7:2 | G7:2 | C:2 | F:2 | C:2 | C:2 | G7:2 | C:1.5',
+    },
+    // Lullaby (J. Brahms, 1868), 3/4 with a pickup beat
+    lullaby: {
+      bpm: 92, bpb: 3, tr: 0, rep: 1,
+      mel: 'E4:0.5 E4:0.5 | G4:1.5 E4:0.5 E4:1 | G4:2 E4:0.5 G4:0.5 | C5:1 B4:1.5 A4:0.5 | A4:1 G4:1 D4:0.5 E4:0.5 | F4:1 D4:1 D4:0.5 E4:0.5 | F4:2 D4:0.5 F4:0.5 | B4:0.5 A4:0.5 G4:1 B4:1 | C5:2 C4:0.5 C4:0.5 |' +
+        ' C5:2 A4:0.5 F4:0.5 | G4:2 E4:0.5 C4:0.5 | F4:1 G4:1 A4:1 | G4:2 C4:0.5 C4:0.5 | C5:2 A4:0.5 F4:0.5 | G4:2 E4:0.5 C4:0.5 | F4:1 E4:1 D4:1 | C4:2',
+      ch: '-:1 | C:3 | C:3 | C:3 | C:3 | G7:3 | G7:3 | G7:3 | C:3 | F:3 | C:3 | F:3 | C:3 | F:3 | C:3 | G7:3 | C:2',
+    },
+    // "Es ist ein Ros entsprungen" (M. Praetorius, 1609), 4/4 with a half-bar pickup
+    rose: {
+      bpm: 108, bpb: 4, tr: 0, rep: 1,
+      mel: 'C5:2 | C5:1 C5:1 D5:1 C5:1 | C5:2 A4:2 | Bb4:2 A4:1 G4:1 | G4:1 F4:2 E4:1 | F4:2 C5:2 | C5:1 C5:1 D5:1 C5:1 | C5:2 A4:2 | Bb4:2 A4:1 G4:1 | G4:1 F4:2 E4:1 | F4:2 R:1 A4:1 |' +
+        ' G4:1 E4:1 F4:1 D4:1 | C4:2 R:1 C5:1 | C5:1 C5:1 D5:1 C5:1 | C5:2 A4:2 | Bb4:2 A4:1 G4:1 | G4:1 F4:2 E4:1 | F4:2',
+      ch: '-:2 | F:2 Bb:1 F:1 | F:2 Dm:2 | Bb:2 F:1 C:1 | C:1 F:2 C:1 | F:4 | F:2 Bb:1 F:1 | F:2 Dm:2 | Bb:2 F:1 C:1 | C:1 F:2 C:1 | F:4 | C:2 F:1 G:1 | C:4 | F:2 Bb:1 F:1 | F:2 Dm:2 | Bb:2 F:1 C:1 | C:1 F:2 C:1 | F:2',
+    },
+    // "In dulci jubilo" / "Good Christian Men, Rejoice" (14th century), 6/8 written as pairs of 3/4 bars
+    dulci: {
+      bpm: 200, bpb: 3, tr: 0, rep: 1,
+      mel: 'F4:1 | F4:2 F4:1 | A4:2 Bb4:1 | C5:2 D5:1 | C5:2 F4:1 | F4:2 F4:1 | A4:2 Bb4:1 | C5:2 D5:1 | C5:2 C5:1 |' +
+        ' C5:2 D5:1 | C5:2 Bb4:1 | A4:3 | F4:2 F4:1 | G4:2 G4:1 | A4:2 G4:1 | F4:2 G4:1 | A4:2 C5:1 |' +
+        ' C5:2 D5:1 | C5:2 Bb4:1 | A4:3 | F4:2 F4:1 | G4:2 G4:1 | A4:2 G4:1 | F4:2 G4:1 | A4:3 |' +
+        ' D4:2 D4:1 | E4:2 E4:1 | F4:3 | C5:3 | A4:2 A4:1 | G4:2 G4:1 | F4:3 | F4:2',
+      ch: '-:1 | F:3 | F:3 | F:3 | F:3 | F:3 | F:3 | F:3 | F:3 | F:3 | C7:3 | F:3 | Dm:3 | C7:3 | C7:3 | Dm:3 | F:3 | F:3 | C7:3 | F:3 | Dm:3 | C7:3 | C7:3 | Dm:3 | F:3 | Gm:3 | C7:3 | F:3 | F:3 | F:3 | C7:3 | F:3 | F:2',
+    },
+    // "In the Bleak Midwinter" (G. Holst, 1906)
+    bleak: {
+      bpm: 100, bpb: 4, tr: 0, rep: 1,
+      mel: 'A4:1.5 Bb4:0.5 C5:1 A4:1 | G4:2 F4:2 | G4:1.5 A4:0.5 G4:1 D4:1 | G4:4 | A4:1.5 Bb4:0.5 C5:1 A4:1 | G4:2 F4:2 | G4:1 A4:1 G4:1.5 F4:0.5 | F4:4 |' +
+        ' Bb4:1.5 A4:0.5 Bb4:1 C5:1 | D5:1 D5:1 A4:2 | C5:2 A4:2 | G4:4 | A4:1.5 Bb4:0.5 C5:1 A4:1 | G4:2 F4:2 | G4:1 A4:1 G4:1.5 F4:0.5 | F4:4',
+      ch: 'F:4 | Dm:4 | Gm:4 | C7:4 | F:4 | Dm:4 | C7:4 | F:4 | Bb:4 | Dm:4 | Am:4 | C7:4 | F:4 | Dm:4 | C7:4 | F:4',
+    },
   };
 
   // Each phase has a playlist, an arrangement (overrides song fields) and a level.
@@ -397,13 +492,16 @@
     calm: {
       order: [
         'silent', 'jingle', 'tannenbaum', 'shchedryk', 'noel', 'wish', 'greensleeves', 'yolochka',
-        'faithful', 'deck', 'gentlemen', 'auld', 'wenceslas',
+        'faithful', 'deck', 'gentlemen', 'auld', 'wenceslas', 'angels', 'hark', 'away', 'kings', 'nicholas', 'dingdong',
+        'emmanuel', 'morgen', 'kinderlein', 'lullaby', 'rose', 'dulci', 'bleak',
       ],
-      gain: 0.8, gap: 3,
+      shuffle: true, gain: 0.8, gap: 3,
       arr: { lead: 'box', tempo: 0.78, rep: 1, timp: null, bells: false, glock: false, sleighVol: 0.02 },
     },
-    // One pass of the playlist fills the 5..1 min window
-    festive: { order: ['yolochka', 'jingle', 'wish', 'deck'], gain: 0.95, gap: 1.2, arr: { lead: 'chime', sleigh: true, glock: false, timp: null, bells: false } },
+    festive: {
+      order: ['yolochka', 'jingle', 'wish', 'deck', 'angels', 'hark', 'nicholas', 'dingdong'], shuffle: true, gain: 0.95, gap: 1.2,
+      arr: { lead: 'chime', sleigh: true, glock: false, timp: null, bells: false },
+    },
     grand: { order: ['joy'], gain: 1.1, gap: 0.3, arr: { lead: 'chime', sparkle: true, timp: null, bells: false } },
     // After zero: fast, high and ringing, with a second voice and nothing in the low register
     party: {
@@ -502,7 +600,7 @@
     return { ev, end: t };
   }
 
-  const music = { playing: false, phase: null, quietAt: 0, cur: null, i: 0, nextAt: 0, order: [], oi: 0, timer: null, out: null, bells: null };
+  const music = { playing: false, phase: null, quietAt: 0, cur: null, i: 0, nextAt: 0, order: [], oi: 0, last: null, timer: null, out: null, bells: null };
 
   function play(e) {
     const out = music.out;
@@ -529,16 +627,39 @@
     return { ev, end: t + 0.3 };
   }
 
+  // Playlist for a phase; a shuffled one never starts with the tune that has just been played
+  function playlist(phase) {
+    const list = phase.order.slice();
+    if (!phase.shuffle) return list;
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [list[i], list[j]] = [list[j], list[i]];
+    }
+    if (list[0] === music.last) list.push(list.shift());
+    return list;
+  }
+
+  // In eco mode notes are queued in bigger portions, so that the page wakes up once a second
+  let relaxed = false;
+  const arm = () => { music.timer = setInterval(schedule, relaxed ? 1000 : 40); };
+  A.setRelaxed = function (on) {
+    relaxed = on;
+    if (!music.playing) return;
+    clearInterval(music.timer);
+    arm();
+  };
+
   function schedule() {
     if (!music.playing) return;
     const phase = PHASES[music.phase];
-    const until = ctx.currentTime + (document.hidden ? 1.6 : 0.3);
+    const until = ctx.currentTime + (relaxed ? 2.6 : document.hidden ? 1.6 : 0.3);
     for (;;) {
       if (!music.cur) {
         if (music.nextAt > until) break;
         const name = music.order[music.oi];
+        if (name !== '_peal') music.last = name;
         music.oi++;
-        if (music.oi >= music.order.length) { music.order = (phase.loop || phase.order).slice(); music.oi = 0; }
+        if (music.oi >= music.order.length) { music.order = playlist(phase); music.oi = 0; }
         music.cur = name === '_peal' ? peal(music.nextAt) : compile(SONGS[name], music.nextAt, phase.arr);
         music.isPeal = name === '_peal';
         music.i = 0;
@@ -565,13 +686,13 @@
     music.out.connect(musicBus);
     music.bells = ctx.createGain();
     music.bells.connect(bellBus);
-    music.order = phase.order.slice();
+    music.order = playlist(phase);
     music.oi = 0;
     music.cur = null;
     // Let the previous music fade out first
     music.nextAt = Math.max(ctx.currentTime + 0.1, music.quietAt);
     schedule();
-    music.timer = setInterval(schedule, 40);
+    arm();
   }
 
   A.startMusic = () => startPhase('party');

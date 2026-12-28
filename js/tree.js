@@ -436,20 +436,15 @@
   // Wind offset and garland brightness at a point of the tree. The GLSL twin below must
   // stay in step with these two, otherwise bulbs drift away from their branches.
   function sway(x, y, t) {
-    const h = clamp((GROUND - y) / 520, 0, 1), e = Math.min(1, Math.abs(x - 200) / 80), g = NY.gust(t);
-    return [
-      g * (h * h * (2.6 * Math.sin(t * 0.9) + 1.2 * Math.sin(t * 1.57 + 1)) + e * 1.1 * Math.sin(t * 2.1 + y * 0.045 + x * 0.02)),
-      g * e * 1.7 * Math.sin(t * 1.7 + x * 0.05 + y * 0.03),
-    ];
+    const h = clamp((GROUND - y) / 520, 0, 1);
+    return [NY.gust(t) * h * h * (1.9 * Math.sin(t * 0.9) + 0.8 * Math.sin(t * 1.57 + 1)), 0];
   }
   const glow = (x, y, t) => 0.62 + 0.38 * Math.sin(t * 1.15 + 2.4 * Math.sin(x * 0.021 + 1) + y * 0.024);
   const SWAY_GLSL = `${NY.GUST_GLSL}
 vec4 shade(vec2 uv) {
   vec2 q = uv * vec2(${BOX.w}., ${BOX.h}.) + vec2(${BOX.x}., ${BOX.y}.);
-  float h = clamp((${GROUND}. - q.y) / 520., 0., 1.), e = min(1., abs(q.x - 200.) / 80.), g = gust(t);
-  vec2 d = vec2(
-    g * (h * h * (2.6 * sin(t * .9) + 1.2 * sin(t * 1.57 + 1.)) + e * 1.1 * sin(t * 2.1 + q.y * .045 + q.x * .02)),
-    g * e * 1.7 * sin(t * 1.7 + q.x * .05 + q.y * .03));
+  float h = clamp((${GROUND}. - q.y) / 520., 0., 1.);
+  vec2 d = vec2(gust(t) * h * h * (1.9 * sin(t * .9) + .8 * sin(t * 1.57 + 1.)), 0.);
   q -= d;
   vec2 s = uv - d / vec2(${BOX.w}., ${BOX.h}.);
   float k = .62 + .38 * sin(t * 1.15 + 2.4 * sin(q.x * .021 + 1.) + q.y * .024);
@@ -528,7 +523,7 @@ vec4 shade(vec2 uv) {
     };
     const lit = paint(true);
     const glc = NY.canvas(lit.width, lit.height);
-    const wind = NY.windLayer(glc, [lit, paint(false)], SWAY_GLSL);
+    const wind = !NY.still && NY.windLayer(glc, [lit, paint(false)], SWAY_GLSL);
     mount(wind ? glc : lit);
 
     // Bulbs shimmer one by one on top of the swaying branches

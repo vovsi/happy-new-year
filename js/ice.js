@@ -110,7 +110,7 @@
       ${glints}
     </svg>`;
 
-    return glow + ice + shine;
+    return glow + ice + (NY.still ? '' : shine); // eco mode has no moving light
   };
 
   /* ======================= Countdown timer ======================= */
