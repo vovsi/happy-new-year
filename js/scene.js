@@ -284,10 +284,9 @@ vec4 shade(vec2 uv) {
         });
         // Hearth light flickering in the windows
         airBack.fillStyle = '#ffc070';
-        alive.panes.forEach(([x, y, w, h], i) => {
-          const vi = Math.floor(i / 3);
+        alive.panes.forEach((panes, vi) => {
           airBack.globalAlpha = 0.14 + 0.06 * Math.sin(t * 7.3 + vi) + 0.06 * Math.sin(t * 11.9 + vi * 2);
-          airBack.fillRect(x, y, w, h);
+          for (const [x, y, w, h] of panes) airBack.fillRect(x, y, w, h);
         });
 
         airFront.globalCompositeOperation = 'lighter';

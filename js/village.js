@@ -19,7 +19,7 @@
     const edge = Z => view.units(W / 2, Z) + HOUSE;
     const streetZ = (row, X) => row.street + 0.16 * Math.sin(X * 0.42 + row.street);
     const fence = (row, X) => row.fence + 0.16 * Math.sin(X * 0.42 + row.street);
-    const lots = [], lanes = [], roads = [], ridges = [], lamps = [];
+    const lots = [], lanes = [], roads = [], ridges = [];
 
     const lot = (row, X, k) => {
       const door = X + rnd(-0.1, 0.1);
@@ -46,11 +46,7 @@
       for (let X = -e; X <= e; X += 1.2) pts.push([X, streetZ(row, X)]);
       roads.push({ pts, w: 0.62 });
     }
-    for (const X of lanes) {
-      roads.push({ pts: [[X, streetZ(FRONT, X)], [X + 0.1, 10], [X, BACK.street]], w: 0.4 });
-      for (const m of [-1, 1]) lamps.push([X + m * 0.72, fence(FRONT, X) - 0.12]);
-    }
-    lamps.push([START + LOT, fence(FRONT, START + LOT) - 0.12]);
+    for (const X of lanes) roads.push({ pts: [[X, streetZ(FRONT, X)], [X + 0.1, 10], [X, BACK.street]], w: 0.4 });
     for (const l of lots) {
       const f = fence(l.row, l.gate);
       roads.push({ pts: [[l.door, l.Z - 0.05], [(l.door + l.gate) / 2, (l.Z + f) / 2 + 0.3], [l.gate, f], [l.gate, streetZ(l.row, l.gate)]], w: 0.13 });
@@ -60,13 +56,12 @@
       if (l.row === FRONT) for (const X of [a, b]) ridges.push({ pts: [[X, f], [X, l.Z]], w: 0.13, a: 0.07 });
     }
     return {
-      lots, roads, ridges, lamps, fence, front: FRONT.street - 0.85, back: BACK.house + 1,
-      lights: lots.filter(l => l.row === FRONT).map(l => ({ X: l.X, Y: 0.35, Z: l.Z - 0.4, c: [0.2, 0.085, 0.02], soft: 0.12 }))
-        .concat(lamps.map(([X, Z]) => ({ X, Y: 0.8, Z: Z - 0.05, c: [0.26, 0.13, 0.035], soft: 0.05 }))),
+      lots, roads, ridges, fence, front: FRONT.street - 0.85, back: BACK.house + 1,
+      lights: lots.filter(l => l.row === FRONT).map(l => ({ X: l.X, Y: 0.35, Z: l.Z - 0.4, c: [0.2, 0.085, 0.02], soft: 0.12 })),
     };
   };
 
-  /* A house seen from the street; s is its scale in pixels. Returns the window rectangles */
+  /* A house seen from the street; s is its scale in pixels. Returns the lit window rectangles */
   function house(g, x, y, s, l, dpr) {
     const m = l.mirror, X = u => x + u * m * s, Y = v => y - v * s;
     const box = (u, v, w, h) => g.fillRect(Math.min(X(u), X(u + w)), Y(v + h), w * s, h * s);
@@ -74,14 +69,16 @@
     wall.addColorStop(0, l.wall[0]);
     wall.addColorStop(1, l.wall[1]);
     const half = l.kind ? 0.5 : 0.62, tall = l.kind ? 0.5 : 0.46, panes = [];
-    const window_ = (u, v, w, h) => {
+    const window_ = (u, v, w, h, dark) => {
       const wx = Math.min(X(u), X(u + w)), wy = Y(v + h);
       g.save();
-      g.shadowColor = 'rgba(255,150,60,.95)';
-      g.shadowBlur = s * 0.3 * dpr;
+      if (!dark) {
+        g.shadowColor = 'rgba(255,150,60,.95)';
+        g.shadowBlur = s * 0.3 * dpr;
+      }
       const c = g.createLinearGradient(0, wy, 0, wy + h * s);
-      c.addColorStop(0, '#ffdf9c');
-      c.addColorStop(1, '#f0953a');
+      c.addColorStop(0, dark ? '#39446f' : '#ffdf9c');
+      c.addColorStop(1, dark ? '#1c2240' : '#f0953a');
       g.fillStyle = c;
       g.fillRect(wx, wy, w * s, h * s);
       g.restore();
@@ -90,7 +87,7 @@
       g.fillRect(wx, wy + h * s * 0.45, w * s, h * s * 0.09);
       g.fillStyle = '#cfdaf6'; // snow on the sill
       g.fillRect(wx - w * s * 0.1, wy + h * s, w * s * 1.2, s * 0.022);
-      panes.push([wx - 0.02 * s, wy - 0.02 * s, (w + 0.04) * s, (h + 0.04) * s]);
+      if (!dark) panes.push([wx - 0.02 * s, wy - 0.02 * s, (w + 0.04) * s, (h + 0.04) * s]);
     };
     const chimney = u => {
       g.fillStyle = '#2a2027';
@@ -164,7 +161,7 @@
     if (l.kind) {
       window_(-0.38, 0.15, 0.17, 0.18);
       window_(0.21, 0.15, 0.17, 0.18);
-      window_(-0.065, 0.55, 0.13, 0.13);
+      window_(-0.065, 0.55, 0.13, 0.13, true); // nobody is up in the attic
     } else {
       window_(-0.5, 0.15, 0.14, 0.17);
       window_(-0.28, 0.15, 0.14, 0.17);
@@ -175,7 +172,7 @@
 
   /**
    * Paints the planned village on its own sheet, far row first.
-   * o: { view, ground, fbm, fog, dpr, spruce(k, haze) }; returns lamps, window panes and chimneys to animate
+   * o: { view, ground, fbm, fog, dpr, spruce(k, haze) }; returns gate lights, lit window panes by house and chimneys to animate
    */
   NY.paintVillage = function (g, plan, o) {
     const { view, ground } = o;
@@ -231,7 +228,7 @@
       for (const l of row) {
         const [x, y] = spot(l.X, l.Z), s = view.pixels(HOUSE, l.Z);
         const { panes, pipe } = house(g, x, y + s * 0.03, s, l, o.dpr);
-        if (!far) out.panes.push(...panes); // the far windows are partly hidden, so they do not flicker
+        if (!far) out.panes.push(panes); // the far windows are partly hidden, so they do not flicker
         if (l.smoke) out.pipes.push([pipe[0], pipe[1], s]);
         // The drift swept against the wall hides its foot
         ground.bury(g, { x, y: view.project(l.X, l.Z)[1], r: 0 }, x - s, y - s * 0.4, x + s, y + s * 0.2);
@@ -276,26 +273,6 @@
         }
       }
       veil(far ? 0.3 : 0.07);
-    }
-
-    // Street lamps on the corners of the lanes
-    for (const [X, Z] of plan.lamps) {
-      const [x, y] = spot(X, Z), H = view.pixels(0.86, Z), w = view.pixels(0.035, Z);
-      g.fillStyle = '#191722';
-      g.fillRect(x - w / 2, y - H, w, H);
-      g.fillRect(x - w * 1.3, y - H * 0.09, w * 2.6, H * 0.09);
-      g.fillRect(x - w * 1.7, y - H * 0.98, w * 3.4, w * 0.6);
-      const glass = g.createLinearGradient(0, y - H * 1.14, 0, y - H * 0.98);
-      glass.addColorStop(0, '#ffe9b4');
-      glass.addColorStop(1, '#f7a548');
-      g.fillStyle = glass;
-      g.fillRect(x - w * 1.3, y - H * 1.13, w * 2.6, H * 0.15);
-      g.fillStyle = '#d9e3fb';
-      g.beginPath();
-      g.moveTo(x - w * 2.1, y - H * 1.12);
-      g.quadraticCurveTo(x, y - H * 1.27, x + w * 2.1, y - H * 1.12);
-      g.fill();
-      out.lamps.push({ x, y: y - H * 1.055, r: w * 0.8, h: view.pixels(0.5, Z) });
     }
 
     // Drifts between the viewer and the street
