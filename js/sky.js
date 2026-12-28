@@ -169,10 +169,10 @@
           const bloom = 0.5 * Math.exp(-q * 3.2), haze = 0.2 * Math.exp(-q * 0.75);
           const ring = 0.055 * Math.exp(-Math.pow((d - 3.7) / 0.28, 2));
           const a = (bloom + haze + ring) * edge;
-          const o = (j * c.width + i) * 4, w = bloom / (bloom + haze + ring); // warm core, cool haze
-          im.data[o] = 165 + 90 * w;
-          im.data[o + 1] = 190 + 46 * w;
-          im.data[o + 2] = 250 - 55 * w;
+          const o = (j * c.width + i) * 4, w = bloom / (bloom + haze + ring); // white core, cool haze
+          im.data[o] = 165 + 80 * w;
+          im.data[o + 1] = 190 + 58 * w;
+          im.data[o + 2] = 250 + 5 * w;
           im.data[o + 3] = 255 * a + Math.random(); // dithered against banding
         }
       }
@@ -204,7 +204,7 @@
           }
           // Summed before thresholding, so neighbouring seas flow into each other
           const maria = NY.smooth(0.2, 0.95, sea + 0.5 * (fbm(x * 5 + 50, y * 5 + 40, 5) - 0.5)) * (0.75 + 0.5 * fbm(x * 4 + 70, y * 4, 4));
-          let v = 0.95 - 0.3 * maria + 0.2 * (fbm(x * 8 + 30, y * 8 + 5, 5) - 0.5);
+          let v = 0.98 - 0.25 * maria + 0.2 * (fbm(x * 8 + 30, y * 8 + 5, 5) - 0.5);
           for (const [cx, cy, cr] of craters) {
             const dx = x - cx, dy = y - cy, q = Math.hypot(dx, dy) / cr;
             // Walls: lit on the side facing the light, shaded on the other
@@ -220,10 +220,10 @@
           const light = 0.62 + 0.42 * Math.pow(z, 0.6) - 0.07 * (x + y);
           const l = NY.clamp(v * light, 0, 1.02);
           const o = (j * s + i) * 4;
-          // Ivory highlands, slightly bluish maria
+          // White highlands, slightly bluish maria
           im.data[o] = 255 * Math.min(1, l * (1.04 - 0.07 * maria));
-          im.data[o + 1] = 247 * Math.min(1, l * (1.02 - 0.02 * maria));
-          im.data[o + 2] = 222 * Math.min(1, l * (1 + 0.1 * maria));
+          im.data[o + 1] = 253 * Math.min(1, l * (1.03 - 0.02 * maria));
+          im.data[o + 2] = 255 * Math.min(1, l * (1.04 + 0.03 * maria));
           im.data[o + 3] = 255 * Math.min(1, (1 - d) * r);
         }
       }

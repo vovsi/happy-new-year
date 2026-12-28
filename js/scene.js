@@ -220,6 +220,115 @@
       }
     };
 
+    /* Fenced yard in front of a cabin; units are fractions of the cabin size s */
+    const yard = (x, y, s, k) => {
+      const X = u => x + u * s, Y = v => y + v * s;
+      const DOOR = 0.195, GATE = 0.3, BACK = [0.92, -0.05], FRONT = [1.22, 0.46]; // [half width, depth]
+      const shade = (u, v, r, a) => {
+        g.save();
+        g.translate(X(u), Y(v));
+        g.scale(1, 0.25);
+        g.fillStyle = `rgba(14,12,44,${a})`;
+        g.beginPath();
+        g.arc(0, 0, r * s, 0, TAU);
+        g.fill();
+        g.restore();
+      };
+
+      // Door and the trodden path to the gate
+      g.fillStyle = '#4a2617';
+      g.fillRect(X(DOOR - 0.06), Y(-0.31), s * 0.12, s * 0.31);
+      g.strokeStyle = '#8b5a38';
+      g.lineWidth = Math.max(0.4, s * 0.014);
+      g.strokeRect(X(DOOR - 0.06), Y(-0.31), s * 0.12, s * 0.31);
+      const path = g.createLinearGradient(0, Y(0), 0, Y(0.62));
+      path.addColorStop(0, 'rgba(255,196,124,.6)');
+      path.addColorStop(0.6, 'rgba(150,104,150,.5)');
+      path.addColorStop(1, 'rgba(110,84,170,0)');
+      g.fillStyle = path;
+      g.beginPath();
+      g.moveTo(X(DOOR - 0.06), Y(0));
+      g.quadraticCurveTo(X(DOOR - 0.08), Y(0.25), X(GATE - 0.13), Y(0.62));
+      g.lineTo(X(GATE + 0.15), Y(0.62));
+      g.quadraticCurveTo(X(DOOR + 0.1), Y(0.25), X(DOOR + 0.06), Y(0));
+      g.fill();
+
+      const picket = (u, v, h, w) => {
+        g.fillStyle = '#2b1d25';
+        g.fillRect(X(u) - (w * s) / 2, Y(v - h), w * s, h * s);
+        g.fillStyle = '#c3d0ee';
+        g.fillRect(X(u) - w * s * 0.65, Y(v - h) - s * 0.012, w * s * 1.3, s * 0.03);
+      };
+      const run = (a, b, n) => { // a stretch of fence between two [u, v] points
+        const size = v => 0.13 + (0.07 * (v - BACK[1])) / (FRONT[1] - BACK[1]);
+        g.strokeStyle = '#3a2830';
+        g.lineWidth = Math.max(0.5, s * 0.018);
+        for (const q of [0.35, 0.72]) {
+          g.beginPath();
+          g.moveTo(X(a[0]), Y(a[1] - size(a[1]) * q));
+          g.lineTo(X(b[0]), Y(b[1] - size(b[1]) * q));
+          g.stroke();
+        }
+        for (let i = 0; i <= n; i++) {
+          const v = a[1] + ((b[1] - a[1]) * i) / n;
+          picket(a[0] + ((b[0] - a[0]) * i) / n, v, size(v), 0.034);
+        }
+      };
+      for (const m of [-1, 1]) run([m * BACK[0], BACK[1]], [m * FRONT[0], FRONT[1]], 9);
+
+      // Firewood stacked by the wall
+      for (let row = 0; row < 3; row++) {
+        for (let i = 0; i < 5 - row; i++) {
+          g.fillStyle = (i + row) % 2 ? '#9a6a42' : '#7c5233';
+          g.beginPath();
+          g.arc(X(0.55 + i * 0.066 + row * 0.033), Y(0.05 - row * 0.056), s * 0.032, 0, TAU);
+          g.fill();
+        }
+      }
+      g.fillStyle = '#c3d0ee';
+      g.fillRect(X(0.6), Y(-0.105), s * 0.17, s * 0.03);
+
+      // Small decorated spruce
+      const src = spr[k % spr.length], th = s * 0.72, tu = -0.78, tv = 0.2;
+      shade(tu, tv, 0.2, 0.45);
+      tree(src, X(tu), Y(tv), th);
+      src.bulbs.forEach((b, i) => {
+        const bx = X(tu) + ((b.x - 200) * th) / 600, by = Y(tv) - th * 0.93 + (b.y * th) / 600;
+        if (i % 3 || covered(bx, by, 0)) return;
+        lamps.push({ x: bx, y: by, c: b.c, r: 0, h: s * 0.045, f: 0 });
+      });
+
+      // Snowman
+      const mu = -0.3, mv = 0.27;
+      shade(mu, mv, 0.13, 0.5);
+      for (const [up, r] of [[0.075, 0.09], [0.205, 0.066], [0.31, 0.047]]) {
+        const ball = g.createRadialGradient(X(mu + r * 0.35), Y(mv - up - r * 0.4), 0, X(mu), Y(mv - up), r * s);
+        ball.addColorStop(0, '#f3f6ff');
+        ball.addColorStop(1, '#8794cc');
+        g.fillStyle = ball;
+        g.beginPath();
+        g.arc(X(mu), Y(mv - up), r * s, 0, TAU);
+        g.fill();
+      }
+      g.fillStyle = '#c22a30';
+      g.fillRect(X(mu - 0.052), Y(mv - 0.275), s * 0.104, s * 0.024);
+      g.fillStyle = '#15131f';
+      g.fillRect(X(mu - 0.055), Y(mv - 0.355), s * 0.11, s * 0.016);
+      g.fillRect(X(mu - 0.035), Y(mv - 0.42), s * 0.07, s * 0.07);
+      for (const e of [-0.018, 0.018]) g.fillRect(X(mu + e) - s * 0.005, Y(mv - 0.325), s * 0.011, s * 0.011);
+      g.fillStyle = '#ff8a2a';
+      g.fillRect(X(mu), Y(mv - 0.31), s * 0.045, s * 0.013);
+
+      // Front fence with an open gate and a lamp on each post
+      run([-FRONT[0], FRONT[1]], [GATE - 0.16, FRONT[1]], 15);
+      run([GATE + 0.18, FRONT[1]], [FRONT[0], FRONT[1]], 8);
+      for (const u of [GATE - 0.16, GATE + 0.18]) {
+        picket(u, FRONT[1] + 0.01, 0.28, 0.05);
+        if (covered(X(u), Y(FRONT[1] - 0.31), 0)) continue;
+        lamps.push({ x: X(u), y: Y(FRONT[1] - 0.31), c: 0, r: s * 0.02, h: s * 0.16, f: 0 });
+      }
+    };
+
     /* Forest edges framing the clearing, far to near */
     const cabX = W / 2 - Math.max(treeH * 0.42, W * 0.2), cabY = HZ + (H - HZ) * 0.15, cabS = full * 0.075;
     const village = [
@@ -242,8 +351,13 @@
       near.push({ d, x, y, h, k: i % spr.length });
     }
     near.sort((a, b) => a.d - b.d);
+    // Is the point behind one of the spruces, counting from the given one?
+    const covered = (x, y, from) => near.slice(from).some(o => y < o.y && Math.abs(x - o.x) < 0.24 * o.h * (1 - (o.y - y) / o.h));
     const levels = [0.36, 0.2, 0.08, 0, 0].map(f => spr.map(s => (f ? hazed(s, f) : s)));
-    village.slice().reverse().forEach(v => cabin(...v));
+    for (let i = village.length - 1; i >= 0; i--) {
+      cabin(...village[i]);
+      yard(...village[i], i);
+    }
     const back = g;
     g = sheet(dpr);
     const FK = 0.25;
@@ -274,7 +388,7 @@
       const amp = Math.min(1, t.h / (full * 0.48)), q = t.h / 600;
       for (const u of spr[t.k].bulbs) {
         const x = t.x + (u.x - 200) * q, y = t.y - t.h * 0.93 + u.y * q;
-        if (near.slice(ti + 1).some(o => y < o.y && Math.abs(x - o.x) < 0.24 * o.h * (1 - (o.y - y) / o.h))) continue;
+        if (covered(x, y, ti + 1)) continue;
         lamps.push({ x, y, c: u.c, r: 0, h: t.h * 0.036 + 2.5, f: clamp((amp * (t.y - y)) / t.h, 0, 1) });
       }
       // Its light on the snow around

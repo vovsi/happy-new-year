@@ -55,7 +55,7 @@
     if (size === sceneSize) return;
     sceneSize = size;
     scene.forEach(p => p.dispose());
-    scene = [NY.buildLandscape($('#landscape')), NY.buildTree($('#tree')), NY.buildSwag($('#swag'))];
+    scene = [NY.buildLandscape($('#landscape')), NY.buildTree($('#tree'))];
   }
 
   function onResize() {

@@ -211,7 +211,8 @@
   NY.windBulbs = function (R, width, gap, pitch, color) {
     const bulbs = [];
     let a = R() * TAU;
-    for (let Y = TOP - 26; Y > LOW + 14;) {
+    const end = LOW - width * 0.36; // the lowest branches droop this far below their roots
+    for (let Y = TOP - 26; Y > end;) {
       const r = coneRadius(Y, width), q = r * (0.86 + 0.16 * R());
       bulbs.push([Math.cos(a) * q, Y + r * 0.02 + R() * 12 - 6, Math.sin(a) * q, color(bulbs.length)]);
       const da = gap / (r + 6);

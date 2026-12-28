@@ -41,68 +41,6 @@
     g.fill();
   };
 
-  /* ======================= String of bulbs along the top edge ======================= */
-  NY.buildSwag = function (container) {
-    const W = container.clientWidth, H = container.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const c = NY.canvas(W * dpr, H * dpr), g = c.getContext('2d');
-    g.scale(dpr, dpr);
-    container.innerHTML = '';
-    container.appendChild(c);
-    const n = Math.max(2, Math.round(W / 330)), span = W / n;
-    const per = Math.max(7, Math.round(span / 34));
-    const size = NY.clamp(H / 95, 0.75, 1.25);
-    const point = (i, u, t) => {
-      const sag = H * (i % 2 ? 0.3 : 0.38);
-      const swing = Math.sin(t * 0.9 + i * 1.3) * NY.gust(t) * 4 * u * (1 - u) * 5;
-      return [(i + u) * span + swing, -3 + 4 * u * (1 - u) * sag + swing * 0.12];
-    };
-    return {
-      draw(t) {
-        g.globalCompositeOperation = 'source-over';
-        g.globalAlpha = 1;
-        g.clearRect(0, 0, W, H);
-        g.strokeStyle = '#0a1210';
-        g.lineWidth = 1.6 * size;
-        g.beginPath();
-        for (let i = 0; i < n; i++) {
-          for (let k = 0; k <= 16; k++) {
-            const p = point(i, k / 16, t);
-            if (k || !i) g.lineTo(p[0], p[1]); else g.moveTo(p[0], p[1]);
-          }
-        }
-        g.stroke();
-        for (let i = 0; i < n; i++) {
-          for (let k = 0; k < per; k++) {
-            const id = i * per + k, [x, y] = point(i, (k + 0.5) / per, t);
-            const col = id % NY.LAMPS.length, l = NY.LAMPS[col];
-            const lit = 0.68 + 0.32 * Math.sin(t * 1.3 + id * 1.9);
-            g.globalCompositeOperation = 'source-over';
-            g.globalAlpha = 1;
-            g.fillStyle = '#101a17';
-            g.fillRect(x - 1.7 * size, y - 0.5, 3.4 * size, 4.5 * size);
-            // Glass bulb lit from inside
-            const by = y + 8.6 * size;
-            const b = g.createRadialGradient(x, by, 0, x, by, 6 * size);
-            b.addColorStop(0, l.core);
-            b.addColorStop(0.45, `rgba(${l.glow},1)`);
-            b.addColorStop(1, `rgba(${l.glow},.55)`);
-            g.globalAlpha = 0.55 + 0.45 * lit;
-            g.fillStyle = b;
-            g.beginPath();
-            g.moveTo(x - 1.6 * size, y + 3.6 * size);
-            g.bezierCurveTo(x - 5.6 * size, y + 8 * size, x - 3.4 * size, y + 14 * size, x, y + 15 * size);
-            g.bezierCurveTo(x + 3.4 * size, y + 14 * size, x + 5.6 * size, y + 8 * size, x + 1.6 * size, y + 3.6 * size);
-            g.fill();
-            g.globalCompositeOperation = 'lighter';
-            NY.drawLamp(g, x, by, col, 0.9 * size, 30 * size, lit, 0.75);
-          }
-        }
-      },
-      dispose() {},
-    };
-  };
-
   /* ======================= Northern lights ======================= */
   // Low resolution is enough: the curtains are soft and get stretched over the sky
   NY.buildAurora = function () {
